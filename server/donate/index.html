@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Донат — LTSPST Land | Предзаказ привилегий</title>
+<title>Донат — MontyWorld | Предзаказ привилегий</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -266,6 +266,57 @@
   .card-coming-soon { display: grid; place-items: center; text-align: center; opacity: 0.5; border-style: dashed; }
   .card-coming-soon p { font-family: var(--pixel-font); font-size: 10px; color: var(--muted); line-height: 1.6; }
 
+  /* ===== БЛОК МОНЕТ ===== */
+  .coins-card {
+    max-width: 560px; margin: 0 auto; background: var(--card);
+    border: 1px solid var(--border); border-radius: 16px; padding: 26px 24px;
+    text-align: left;
+  }
+  .coins-card h3 { font-family: var(--pixel-font); font-size: 11px; color: #facc15; margin-bottom: 8px; text-transform: uppercase; }
+  .coins-rate { font-family: var(--java-font); font-size: 16px; color: var(--muted); margin-bottom: 22px; }
+  .coins-rate b { color: var(--accent-2); }
+  .slider-wrap { margin-bottom: 18px; }
+  .slider-value {
+    font-family: var(--pixel-font); font-size: 13px; color: var(--text);
+    text-align: center; margin-bottom: 14px;
+  }
+  .slider-value .mcoin { color: #facc15; }
+  .slider-value .rub { color: var(--accent-2); }
+  input[type="range"].coin-slider {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 8px; border-radius: 10px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    outline: none; cursor: pointer;
+  }
+  input[type="range"].coin-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--accent);
+    box-shadow: 0 0 12px rgba(124,92,255,0.7);
+    cursor: pointer; transition: transform 0.15s;
+  }
+  input[type="range"].coin-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type="range"].coin-slider::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--accent);
+    box-shadow: 0 0 12px rgba(124,92,255,0.7);
+    cursor: pointer;
+  }
+  .slider-scale {
+    display: flex; justify-content: space-between;
+    font-family: var(--pixel-font); font-size: 7px; color: var(--muted);
+    margin-top: 8px; letter-spacing: 0.5px;
+  }
+  .coins-buy-btn {
+    display: block; width: 100%; margin-top: 20px;
+    padding: 14px 16px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    color: #0b0d12; font-family: var(--pixel-font); font-size: 10px;
+    letter-spacing: 0.5px; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+  .coins-buy-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(250,204,21,0.4); }
+
   .btn-center { margin-top: 50px; text-align: center; }
   .donate-btn { 
     display: inline-block; padding: 16px 32px; border-radius: 12px; background: var(--grad); 
@@ -275,6 +326,16 @@
   .donate-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124, 92, 255, 0.4); }
   
   footer { text-align: center; color: var(--muted); font-family: var(--pixel-font); font-size: 8px; padding: 40px 0 50px; line-height: 1.9; }
+  .footer-note {
+    display: block; max-width: 620px; margin: 0 auto 22px;
+    font-family: var(--java-font); font-size: 15px; line-height: 1.5;
+    color: var(--discount);
+    background: rgba(250, 204, 21, 0.08);
+    border: 1px solid rgba(250, 204, 21, 0.25);
+    border-radius: 12px; padding: 14px 18px;
+  }
+  .footer-note a { color: var(--accent-2); text-decoration: none; }
+  .footer-note a:hover { text-decoration: underline; }
 
   .modal-overlay {
     position: fixed; inset: 0; z-index: 100;
@@ -369,6 +430,34 @@
     line-height: 1.45;
   }
 
+  /* Промокод */
+  .promo-row { display: flex; gap: 8px; margin-bottom: 18px; }
+  .promo-row .modal-input { margin-bottom: 0; flex: 1; }
+  .promo-apply {
+    padding: 0 16px; border-radius: 10px; border: 1px solid rgba(124,92,255,0.5);
+    background: var(--bg-soft); color: var(--text);
+    font-family: var(--pixel-font); font-size: 8px;
+    cursor: pointer; transition: background 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+  .promo-apply:hover { background: rgba(124,92,255,0.15); border-color: var(--accent); }
+  .promo-status {
+    font-family: var(--java-font); font-size: 15px;
+    min-height: 20px; margin-bottom: 12px; line-height: 1.4;
+  }
+  .promo-status.ok { color: #4ade80; }
+  .promo-status.err { color: #f87171; }
+
+  .price-line {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--java-font); font-size: 16px;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .price-line .val { color: var(--text); font-family: var(--pixel-font); font-size: 10px; }
+  .price-line.total { color: var(--text); font-family: var(--pixel-font); font-size: 11px; margin-top: 8px; }
+  .price-line.total .val { color: var(--discount); font-size: 13px; }
+  .price-line .old-strike { text-decoration: line-through; opacity: 0.6; }
+
   .modal-submit {
     display: block;
     width: 100%;
@@ -405,6 +494,7 @@
     .cd-box { min-width: 62px; padding: 12px 8px 8px; }
     .cd-num { font-size: 15px; }
     .cd-sep { display: none; }
+    .coins-card { padding: 22px 18px; }
   }
 </style>
 </head>
@@ -415,7 +505,7 @@
 
 <div class="container">
   <nav>
-    <a href="../index.html" class="brand">LTSPST</a>
+    <a href="../index.html" class="brand">MontyWorld</a>
     <div class="nav-links">
       <a href="../donate/" class="active">Донат</a>
       <a href="../rules/">Правила</a>
@@ -455,7 +545,7 @@
     </div>
 
     <!-- БЛОК 1: ПРИВИЛЕГИИ -->
-    <h3 class="section-subtitle">Привилегии <span class="sub-discount">-15%</span></h3>
+    <h3 class="section-subtitle">Привилегии</h3>
     <div class="scroll-container">
       
       <!-- Player -->
@@ -484,14 +574,13 @@
           <li>/gmc, gms - переключение режимов</li>
         </ul>
         <div class="price-tag">
-          <span class="price-label">Стоимость со скидкой:</span>
-          <span class="price-old">10₽</span>
-          <span class="price-new">8.5₽</span>
+          <span class="price-label">Стоимость:</span>
+          <span class="price-new">550₽</span>
         </div>
         <button class="buy-btn" 
           data-name="Creative" 
           data-desc="Переключение между режимами игры: креатив и выживание. Полезно для строительства и тестов." 
-          data-price="8.5" data-discount="15">Купить</button>
+          data-price="550" data-discount="0">Купить</button>
       </div>
 
       <!-- Admin -->
@@ -504,14 +593,13 @@
           <li>/vanish - для слежки без видимости</li>
         </ul>
         <div class="price-tag">
-          <span class="price-label">Стоимость со скидкой:</span>
-          <span class="price-old">50₽</span>
-          <span class="price-new">42.5₽</span>
+          <span class="price-label">Стоимость:</span>
+          <span class="price-new">150₽</span>
         </div>
         <button class="buy-btn" 
           data-name="Admin" 
           data-desc="Расширенные права: телепорт к игрокам, варпы, кик нарушителей и режим невидимости для слежки." 
-          data-price="42.5" data-discount="15">Купить</button>
+          data-price="150" data-discount="0">Купить</button>
       </div>
 
       <!-- Owner -->
@@ -523,25 +611,24 @@
           <li>И многое другое</li>
         </ul>
         <div class="price-tag">
-          <span class="price-label">Стоимость со скидкой:</span>
-          <span class="price-old">150₽</span>
-          <span class="price-new">127.5₽</span>
+          <span class="price-label">Стоимость:</span>
+          <span class="price-new">1250₽</span>
         </div>
         <button class="buy-btn" 
           data-name="Owner" 
           data-desc="Максимальный набор прав: бан/мут/кик, WorldEdit для строительства, и другие возможности." 
-          data-price="127.5" data-discount="15">Купить</button>
+          data-price="1250" data-discount="0">Купить</button>
       </div>
 
     </div>
 
     <!-- БЛОК 2: КИТЫ ОТ ИГРОКОВ -->
-    <h3 class="section-subtitle">Киты от игроков <span class="sub-discount">-20%</span></h3>
+    <h3 class="section-subtitle">Киты от игроков</h3>
     <div class="scroll-container">
       
-      <!-- Кит LTSPST -->
+      <!-- Кит montanovvv -->
       <div class="info-card">
-        <h3 style="color: #7c5cff;">Кит LTSPST</h3>
+        <h3 style="color: #7c5cff;">Кит montanovvv</h3>
         <ul>
           <li>Зачарованный алмазный меч (Острота 3, Заговор огня 1, Бич членистоногих 2)</li>
           <li>Зачарованная алмазная кирка (Удача 2, Эффективность 2)</li>
@@ -553,19 +640,18 @@
           <li>5 золотых яблок</li>
         </ul>
         <div class="price-tag">
-          <span class="price-label">Стоимость со скидкой:</span>
-          <span class="price-old">150₽</span>
-          <span class="price-new">120₽</span>
+          <span class="price-label">Стоимость:</span>
+          <span class="price-new">100₽</span>
         </div>
         <button class="buy-btn" 
-          data-name="Кит LTSPST" 
+          data-name="Кит montanovvv" 
           data-desc="Полный набор зачарованного алмазного снаряжения и оружия для уверенного старта." 
-          data-price="120" data-discount="20">Купить</button>
+          data-price="100" data-discount="0">Купить</button>
       </div>
 
-      <!-- Кит Kami_lotik -->
+      <!-- Кит MrSwizzik -->
       <div class="info-card">
-        <h3 style="color: #a78bfa;">Kami_lotik</h3>
+        <h3 style="color: #a78bfa;">MrSwizzik</h3>
         <ul>
           <li>Зачарованный незеритовый шлем (Защита 5, Прочность 5, Починка, Подводник, Подводное дыхание 5, Шипы 5)</li>
           <li>Зачарованный незеритовый нагрудник (Защита 5, Прочность 5, Починка, Шипы 5)</li>
@@ -574,14 +660,13 @@
           <li>Зачарованный незеритовый меч (Острота 7, Заговор огня 4, Разящий клинок 5, Прочность 5, Починка, Порыв ветра 1)</li>
         </ul>
         <div class="price-tag">
-          <span class="price-label">Стоимость со скидкой:</span>
-          <span class="price-old">350₽</span>
-          <span class="price-new">280₽</span>
+          <span class="price-label">Стоимость:</span>
+          <span class="price-new">350₽</span>
         </div>
         <button class="buy-btn" 
-          data-name="Кит Kami_lotik" 
+          data-name="Кит MrSwizzik" 
           data-desc="Полный зачарованный незеритовый сет и меч с максимальными чарами." 
-          data-price="280" data-discount="20">Купить</button>
+          data-price="350" data-discount="0">Купить</button>
       </div>
 
       <!-- Кит SPIRIDUY -->
@@ -593,14 +678,13 @@
           <li>Трезубец нового поколения</li>
         </ul>
         <div class="price-tag">
-          <span class="price-label">Стоимость со скидкой:</span>
-          <span class="price-old">350₽</span>
-          <span class="price-new">280₽</span>
+          <span class="price-label">Стоимость:</span>
+          <span class="price-new">200₽</span>
         </div>
         <button class="buy-btn" 
           data-name="Кит SPIRIDUY" 
           data-desc="Зачарованный незеритовый сет, булава бога и трезубец нового поколения." 
-          data-price="280" data-discount="20">Купить</button>
+          data-price="200" data-discount="0">Купить</button>
       </div>
 
     </div>
@@ -623,12 +707,12 @@
         </ul>
         <div class="price-tag">
           <span class="price-label">Стоимость:</span>
-          <span class="price-new">49₽</span>
+          <span class="price-new">10₽</span>
         </div>
         <button class="buy-btn" 
           data-name="Кит новичка" 
           data-desc="Стартовый набор для быстрого начала игры: еда, инструменты, оружие и кровать." 
-          data-price="49" data-discount="0">Купить</button>
+          data-price="10" data-discount="0" data-regular="1">Купить</button>
       </div>
 
       <!-- Кит шахтёра -->
@@ -644,12 +728,12 @@
         </ul>
         <div class="price-tag">
           <span class="price-label">Стоимость:</span>
-          <span class="price-new">99₽</span>
+          <span class="price-new">15₽</span>
         </div>
         <button class="buy-btn" 
           data-name="Кит шахтёра" 
           data-desc="Набор для добычи ресурсов: кирка, лопата, доски и много света." 
-          data-price="99" data-discount="0">Купить</button>
+          data-price="15" data-discount="0" data-regular="1">Купить</button>
       </div>
 
       <!-- Кит строителя -->
@@ -665,12 +749,12 @@
         </ul>
         <div class="price-tag">
           <span class="price-label">Стоимость:</span>
-          <span class="price-new">99₽</span>
+          <span class="price-new">25₽</span>
         </div>
         <button class="buy-btn" 
           data-name="Кит строителя" 
           data-desc="Базовые стройматериалы и инструменты для первых построек." 
-          data-price="99" data-discount="0">Купить</button>
+          data-price="25" data-discount="0" data-regular="1">Купить</button>
       </div>
 
       <!-- Кит рыбака -->
@@ -685,12 +769,12 @@
         </ul>
         <div class="price-tag">
           <span class="price-label">Стоимость:</span>
-          <span class="price-new">79₽</span>
+          <span class="price-new">15₽</span>
         </div>
         <button class="buy-btn" 
           data-name="Кит рыбака" 
           data-desc="Всё для рыбалки: удочка, рыба, ведро и нити." 
-          data-price="79" data-discount="0">Купить</button>
+          data-price="15" data-discount="0" data-regular="1">Купить</button>
       </div>
 
       <!-- Кит воина -->
@@ -705,54 +789,12 @@
         </ul>
         <div class="price-tag">
           <span class="price-label">Стоимость:</span>
-          <span class="price-new">149₽</span>
+          <span class="price-new">35₽</span>
         </div>
         <button class="buy-btn" 
           data-name="Кит воина" 
           data-desc="Боевой набор: меч, кожаная броня и стрелы для первых сражений." 
-          data-price="149" data-discount="0">Купить</button>
-      </div>
-
-      <!-- Кит исследователя -->
-      <div class="info-card">
-        <h3 style="color: #a78bfa;">Кит исследователя</h3>
-        <ul>
-          <li>16 факелов</li>
-          <li>Каменный меч</li>
-          <li>16 хлеба</li>
-          <li>Компас</li>
-          <li>Пустая карта</li>
-          <li>8 блоков (для меток)</li>
-        </ul>
-        <div class="price-tag">
-          <span class="price-label">Стоимость:</span>
-          <span class="price-new">129₽</span>
-        </div>
-        <button class="buy-btn" 
-          data-name="Кит исследователя" 
-          data-desc="Набор для путешествий: компас, карта, свет и немного еды." 
-          data-price="129" data-discount="0">Купить</button>
-      </div>
-
-      <!-- Кит фермера -->
-      <div class="info-card">
-        <h3 style="color: #fb923c;">Кит фермера</h3>
-        <ul>
-          <li>32 семени пшеницы</li>
-          <li>16 моркови</li>
-          <li>16 картофеля</li>
-          <li>16 семян свёклы</li>
-          <li>Медная мотыга</li>
-          <li>16 костных блоков</li>
-        </ul>
-        <div class="price-tag">
-          <span class="price-label">Стоимость:</span>
-          <span class="price-new">89₽</span>
-        </div>
-        <button class="buy-btn" 
-          data-name="Кит фермера" 
-          data-desc="Всё для фермерства: семена, овощи, мотыга и костная мука." 
-          data-price="89" data-discount="0">Купить</button>
+          data-price="35" data-discount="0" data-regular="1">Купить</button>
       </div>
 
     </div>
@@ -812,15 +854,39 @@
       <button class="buy-btn" id="openPunishModal">Выбрать размут / разбан</button>
     </div>
 
+    <!-- БЛОК 5: ПОКУПКА МОНЕТ -->
+    <h3 class="section-subtitle">Покупка монет</h3>
+    <div class="coins-card">
+      <h3>MCoin</h3>
+      <div class="coins-rate">Курс: <b>1MCoin = 1₽</b>. Выбери количество ползунком.</div>
+      <div class="slider-wrap">
+        <div class="slider-value">
+          <span class="mcoin" id="coinAmount">1000</span> MCoin
+          <span style="color: var(--muted);"> = </span>
+          <span class="rub" id="coinPrice">1000</span> ₽
+        </div>
+        <input type="range" class="coin-slider" id="coinSlider" min="1" max="5000" step="1" value="1000">
+        <div class="slider-scale">
+          <span>1</span>
+          <span>2500</span>
+          <span>5000</span>
+        </div>
+      </div>
+      <button class="coins-buy-btn" id="coinsBuyBtn">Купить монеты</button>
+    </div>
+
     <!-- КНОПКА СВЯЗИ -->
     <div class="btn-center">
-      <a class="donate-btn" href="https://t.me/Pine21?text=Привет!%20Хочу%20оформить%20предзаказ%20доната%20на%20сервере%20LTSPST.%0A%0AМой%20ник%20в%20игре:%20[Впиши%20свой%20ник]%0AЖелаемая%20привилегия/кит:%20[Впиши%20название]" target="_blank" rel="noopener">
+      <a class="donate-btn" href="https://t.me/montanovis?text=Привет!%20Хочу%20оформить%20предзаказ%20доната%20на%20сервере%20MontyWorld.%0A%0AМой%20ник%20в%20игре:%20[Впиши%20свой%20ник]%0AЖелаемая%20привилегия/кит:%20[Впиши%20название]" target="_blank" rel="noopener">
         Оформить предзаказ (Telegram)
       </a>
     </div>
   </div>
 
-  <footer>Ждём тебя на LTSPST Land 27.12.2027<br><br>©2027 | Проект LTSPST | Официальный сайт</footer>
+  <footer>
+    <span class="footer-note">Покупка доната осуществляется в течение 48 часов через человека в Telegram: <a href="https://t.me/montanovis" target="_blank" rel="noopener">@montanovis</a></span>
+    Ждём тебя на MontyWorld Land 27.12.2027<br><br>©2027 | Проект MontyWorld | Официальный сайт
+  </footer>
 </div>
 
 <!-- МОДАЛЬНОЕ ОКНО (киты/привилегии) -->
@@ -831,7 +897,20 @@
     <div class="modal-desc" id="modalDesc">Описание товара</div>
     <label class="modal-label" for="nickInput">Ваш ник в игре</label>
     <input type="text" class="modal-input" id="nickInput" placeholder="Например: Steve123" maxlength="16" autocomplete="off">
-    <div class="modal-note">Это предзаказ. Привилегия/кит будет активирован после открытия сервера 27.12.2027. Вы будете перенаправлены в Telegram для подтверждения.</div>
+
+    <!-- Промокод -->
+    <label class="modal-label" for="promoInput">Промокод (необязательно)</label>
+    <div class="promo-row">
+      <input type="text" class="modal-input" id="promoInput" placeholder="Например: NewYear" autocomplete="off">
+      <button class="promo-apply" id="promoApply" type="button">Применить</button>
+    </div>
+    <div class="promo-status" id="promoStatus"></div>
+
+    <div class="price-line"><span>Цена:</span><span class="val" id="priceBase">—</span></div>
+    <div class="price-line" id="priceDiscountRow" style="display:none;"><span>Скидка:</span><span class="val" id="priceDiscount">—</span></div>
+    <div class="price-line total"><span>Итого:</span><span class="val" id="priceFinal">—</span></div>
+
+    <div class="modal-note" style="margin-top:18px;">Это предзаказ. Привилегия/кит будет активирован после открытия сервера 27.12.2027. Вы будете перенаправлены в Telegram для подтверждения.</div>
     <div class="modal-error" id="modalError"></div>
     <button class="modal-submit" id="modalSubmit">Перейти в Telegram</button>
   </div>
@@ -855,17 +934,72 @@
     <label class="modal-label" for="punishNick">Ваш ник в игре</label>
     <input type="text" class="modal-input" id="punishNick" placeholder="Например: Steve123" maxlength="16" autocomplete="off">
 
-    <div class="modal-note">Это предзаказ. Наказание будет снято после открытия сервера 27.12.2027. Вы будете перенаправлены в Telegram для подтверждения.</div>
+    <label class="modal-label" for="punishPromoInput">Промокод (необязательно)</label>
+    <div class="promo-row">
+      <input type="text" class="modal-input" id="punishPromoInput" placeholder="Например: NewYear" autocomplete="off">
+      <button class="promo-apply" id="punishPromoApply" type="button">Применить</button>
+    </div>
+    <div class="promo-status" id="punishPromoStatus"></div>
+
+    <div class="price-line"><span>Цена:</span><span class="val" id="punishPriceBase">—</span></div>
+    <div class="price-line" id="punishPriceDiscountRow" style="display:none;"><span>Скидка:</span><span class="val" id="punishPriceDiscount">—</span></div>
+    <div class="price-line total"><span>Итого:</span><span class="val" id="punishPriceFinal">—</span></div>
+
+    <div class="modal-note" style="margin-top:18px;">Это предзаказ. Наказание будет снято после открытия сервера 27.12.2027. Вы будете перенаправлены в Telegram для подтверждения.</div>
     <div class="modal-error" id="punishError"></div>
     <button class="modal-submit" id="punishSubmit">Перейти в Telegram</button>
   </div>
 </div>
 
+<!-- МОДАЛКА МОНЕТ -->
+<div class="modal-overlay" id="coinsOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="coinsClose" aria-label="Закрыть">×</button>
+    <div class="modal-title">Покупка MCoin</div>
+    <div class="modal-desc" id="coinsModalDesc">1000 MCoin = 1000 ₽</div>
+
+    <label class="modal-label" for="coinsNick">Ваш ник в игре</label>
+    <input type="text" class="modal-input" id="coinsNick" placeholder="Например: Steve123" maxlength="16" autocomplete="off">
+
+    <label class="modal-label" for="coinsPromoInput">Промокод (необязательно)</label>
+    <div class="promo-row">
+      <input type="text" class="modal-input" id="coinsPromoInput" placeholder="Например: NewYear" autocomplete="off">
+      <button class="promo-apply" id="coinsPromoApply" type="button">Применить</button>
+    </div>
+    <div class="promo-status" id="coinsPromoStatus"></div>
+
+    <div class="price-line"><span>Цена:</span><span class="val" id="coinsPriceBase">—</span></div>
+    <div class="price-line" id="coinsPriceDiscountRow" style="display:none;"><span>Скидка:</span><span class="val" id="coinsPriceDiscount">—</span></div>
+    <div class="price-line total"><span>Итого:</span><span class="val" id="coinsPriceFinal">—</span></div>
+
+    <div class="modal-note" style="margin-top:18px;">Это предзаказ. Монеты будут начислены после открытия сервера 27.12.2027. Вы будете перенаправлены в Telegram для подтверждения.</div>
+    <div class="modal-error" id="coinsError"></div>
+    <button class="modal-submit" id="coinsSubmit">Перейти в Telegram</button>
+  </div>
+</div>
+
 <script>
   /* ===== НАСТРОЙКИ ===== */
-  const TG_LINK = 'https://t.me/Pine21';
+  const TG_LINK = 'https://t.me/montanovis';
   const OPEN_DATE = new Date(2027, 11, 27, 18, 0, 0); // 27.12.2027 18:00
+  const PROMO_CODE = 'NewYear';
+  const PROMO_DISCOUNT = 0.75; // -75%
+  const PROMO_END = new Date(2027, 0, 31, 23, 59, 59); // до конца января 2027 (12 мес = 2027, индекс 0)
   /* ===================== */
+
+  // Проверка одноразовости промокода на игрока (localStorage)
+  function promoUsedKey(nick) {
+    return 'mw_promo_' + PROMO_CODE.toLowerCase() + '_' + nick.toLowerCase();
+  }
+  function isPromoUsed(nick) {
+    try { return localStorage.getItem(promoUsedKey(nick)) === '1'; } catch(e) { return false; }
+  }
+  function markPromoUsed(nick) {
+    try { localStorage.setItem(promoUsedKey(nick), '1'); } catch(e) {}
+  }
+  function isPromoActive() {
+    return new Date() <= PROMO_END;
+  }
 
   // Таймер
   (function countdown() {
@@ -906,23 +1040,77 @@
     }
   });
 
-  // Модалка (привилегии/киты)
+  // Универсальная функция расчёта цены
+  function calcPrice(basePriceStr, regular) {
+    const base = parseFloat(String(basePriceStr).replace(/[^\d.]/g, ''));
+    if (isNaN(base)) return { base: null, final: null, discount: 0, isNumeric: false };
+    let final = base;
+    let discount = 0;
+    if (!regular && isPromoActive()) {
+      discount = base * PROMO_DISCOUNT;
+      final = base - discount;
+    }
+    return { base, final, discount, isNumeric: true };
+  }
+
+  function fmtRub(n) {
+    // округляем до 2 знаков, убираем .00
+    const r = Math.round(n * 100) / 100;
+    return (Number.isInteger(r) ? r.toString() : r.toFixed(2)) + ' ₽';
+  }
+
+  // ===== МОДАЛКА ТОВАРОВ =====
   const overlay = document.getElementById('modalOverlay');
   const modalTitle = document.getElementById('modalTitle');
   const modalDesc = document.getElementById('modalDesc');
   const nickInput = document.getElementById('nickInput');
+  const promoInput = document.getElementById('promoInput');
+  const promoApply = document.getElementById('promoApply');
+  const promoStatus = document.getElementById('promoStatus');
   const modalError = document.getElementById('modalError');
   const modalSubmit = document.getElementById('modalSubmit');
   const modalClose = document.getElementById('modalClose');
+  const priceBaseEl = document.getElementById('priceBase');
+  const priceDiscountRow = document.getElementById('priceDiscountRow');
+  const priceDiscountEl = document.getElementById('priceDiscount');
+  const priceFinalEl = document.getElementById('priceFinal');
 
   let currentItem = null;
+  let currentRegular = false;
+  let promoApplied = false;
 
-  function openModal(item) {
+  function refreshPrices() {
+    if (!currentItem) return;
+    const res = calcPrice(currentItem.price, currentRegular);
+    if (!res.isNumeric) {
+      priceBaseEl.textContent = currentItem.price + ' ₽';
+      priceDiscountRow.style.display = 'none';
+      priceFinalEl.textContent = currentItem.price + ' ₽';
+      return;
+    }
+    priceBaseEl.textContent = fmtRub(res.base);
+    if (promoApplied && res.discount > 0) {
+      priceDiscountRow.style.display = 'flex';
+      priceDiscountEl.textContent = '−' + fmtRub(res.discount);
+      priceFinalEl.textContent = fmtRub(res.final);
+    } else {
+      priceDiscountRow.style.display = 'none';
+      priceFinalEl.textContent = fmtRub(res.base);
+    }
+  }
+
+  function openModal(item, regular) {
     currentItem = item;
+    currentRegular = !!regular;
+    promoApplied = false;
+    promoInput.value = '';
+    promoStatus.textContent = '';
+    promoStatus.className = 'promo-status';
     modalTitle.textContent = item.name;
     modalDesc.textContent = item.desc;
     modalError.textContent = '';
     nickInput.value = '';
+    refreshPrices();
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
     setTimeout(() => nickInput.focus(), 150);
@@ -940,14 +1128,56 @@
         name: btn.dataset.name,
         desc: btn.dataset.desc,
         price: btn.dataset.price,
-        discount: btn.dataset.discount
-      });
+        regular: btn.dataset.regular === '1'
+      }, btn.dataset.regular === '1');
     });
   });
 
   modalClose.addEventListener('click', closeModal);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal(); });
+
+  // Применение промокода
+  promoApply.addEventListener('click', () => {
+    const code = promoInput.value.trim();
+    const nick = nickInput.value.trim();
+    promoStatus.className = 'promo-status';
+    if (!code) {
+      promoStatus.textContent = 'Введите промокод.';
+      promoStatus.classList.add('err');
+      return;
+    }
+    if (code.toLowerCase() !== PROMO_CODE.toLowerCase()) {
+      promoStatus.textContent = 'Неверный промокод.';
+      promoStatus.classList.add('err');
+      return;
+    }
+    if (!isPromoActive()) {
+      promoStatus.textContent = 'Срок действия промокода истёк.';
+      promoStatus.classList.add('err');
+      return;
+    }
+    if (currentRegular) {
+      promoStatus.textContent = 'На обычных китов промокод не действует.';
+      promoStatus.classList.add('err');
+      return;
+    }
+    if (!nick) {
+      promoStatus.textContent = 'Сначала введите ник — промокод одноразовый.';
+      promoStatus.classList.add('err');
+      nickInput.focus();
+      return;
+    }
+    if (isPromoUsed(nick)) {
+      promoStatus.textContent = 'Промокод уже использован этим ником.';
+      promoStatus.classList.add('err');
+      return;
+    }
+    promoApplied = true;
+    promoStatus.textContent = 'Промокод применён: −75%';
+    promoStatus.classList.add('ok');
+    refreshPrices();
+  });
 
   function submitOrder() {
     const nick = nickInput.value.trim();
@@ -963,27 +1193,36 @@
     }
 
     const item = currentItem;
-    const discountNum = parseInt(item.discount || '0', 10);
-    const discountText = discountNum > 0 ? ' (скидка ' + discountNum + '%)' : '';
+    const res = calcPrice(item.price, currentRegular);
+    const usePromo = promoApplied && res.isNumeric && res.discount > 0;
+
+    let priceText;
+    if (!res.isNumeric) {
+      priceText = item.price + ' ₽';
+    } else if (usePromo) {
+      priceText = fmtRub(res.final) + ' (промокод NewYear −75%, было ' + fmtRub(res.base) + ')';
+    } else {
+      priceText = fmtRub(res.base);
+    }
 
     const message =
-      'Привет! Хочу оформить предзаказ на сервере LTSPST.\n\n' +
+      'Привет! Хочу оформить предзаказ на сервере MontyWorld.\n\n' +
       'Товар: ' + item.name + '\n' +
-      'Цена' + discountText + ': ' + item.price + ' ₽\n' +
+      'Цена: ' + priceText + '\n' +
       'Мой ник в игре: ' + nick + '\n\n' +
       'Пожалуйста, подтвердите предзаказ.';
 
     const url = TG_LINK + '?text=' + encodeURIComponent(message);
+
+    if (usePromo) markPromoUsed(nick);
+
     window.open(url, '_blank', 'noopener');
     closeModal();
   }
 
   modalSubmit.addEventListener('click', submitOrder);
   nickInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      submitOrder();
-    }
+    if (e.key === 'Enter') { e.preventDefault(); submitOrder(); }
   });
 
   // ===== РАЗМУТ / РАЗБАН =====
@@ -1006,10 +1245,38 @@
   const punishType = document.getElementById('punishType');
   const punishOption = document.getElementById('punishOption');
   const punishNick = document.getElementById('punishNick');
+  const punishPromoInput = document.getElementById('punishPromoInput');
+  const punishPromoApply = document.getElementById('punishPromoApply');
+  const punishPromoStatus = document.getElementById('punishPromoStatus');
+  const punishPriceBase = document.getElementById('punishPriceBase');
+  const punishPriceDiscountRow = document.getElementById('punishPriceDiscountRow');
+  const punishPriceDiscount = document.getElementById('punishPriceDiscount');
+  const punishPriceFinal = document.getElementById('punishPriceFinal');
   const punishError = document.getElementById('punishError');
   const punishSubmit = document.getElementById('punishSubmit');
   const punishClose = document.getElementById('punishClose');
   const openPunishBtn = document.getElementById('openPunishModal');
+  let punishPromoApplied = false;
+
+  function getPunishPrice() {
+    const type = punishType.value;
+    const opt = PUNISH_OPTIONS[type][parseInt(punishOption.value, 10)];
+    return opt.price;
+  }
+
+  function refreshPunishPrices() {
+    const base = getPunishPrice();
+    punishPriceBase.textContent = fmtRub(base);
+    if (punishPromoApplied && isPromoActive()) {
+      const disc = base * PROMO_DISCOUNT;
+      punishPriceDiscountRow.style.display = 'flex';
+      punishPriceDiscount.textContent = '−' + fmtRub(disc);
+      punishPriceFinal.textContent = fmtRub(base - disc);
+    } else {
+      punishPriceDiscountRow.style.display = 'none';
+      punishPriceFinal.textContent = fmtRub(base);
+    }
+  }
 
   function fillPunishOptions() {
     const type = punishType.value;
@@ -1020,10 +1287,15 @@
       o.textContent = opt.label + ' — ' + opt.price + ' ₽';
       punishOption.appendChild(o);
     });
+    refreshPunishPrices();
   }
 
   function openPunish() {
     punishType.value = 'Размут';
+    punishPromoApplied = false;
+    punishPromoInput.value = '';
+    punishPromoStatus.textContent = '';
+    punishPromoStatus.className = 'promo-status';
     fillPunishOptions();
     punishNick.value = '';
     punishError.textContent = '';
@@ -1041,34 +1313,156 @@
   punishOverlay.addEventListener('click', (e) => { if (e.target === punishOverlay) closePunish(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && punishOverlay.classList.contains('open')) closePunish(); });
   punishType.addEventListener('change', fillPunishOptions);
+  punishOption.addEventListener('change', refreshPunishPrices);
+
+  punishPromoApply.addEventListener('click', () => {
+    const code = punishPromoInput.value.trim();
+    const nick = punishNick.value.trim();
+    punishPromoStatus.className = 'promo-status';
+    if (!code) { punishPromoStatus.textContent = 'Введите промокод.'; punishPromoStatus.classList.add('err'); return; }
+    if (code.toLowerCase() !== PROMO_CODE.toLowerCase()) { punishPromoStatus.textContent = 'Неверный промокод.'; punishPromoStatus.classList.add('err'); return; }
+    if (!isPromoActive()) { punishPromoStatus.textContent = 'Срок действия промокода истёк.'; punishPromoStatus.classList.add('err'); return; }
+    if (!nick) { punishPromoStatus.textContent = 'Сначала введите ник — промокод одноразовый.'; punishPromoStatus.classList.add('err'); punishNick.focus(); return; }
+    if (isPromoUsed(nick)) { punishPromoStatus.textContent = 'Промокод уже использован этим ником.'; punishPromoStatus.classList.add('err'); return; }
+    punishPromoApplied = true;
+    punishPromoStatus.textContent = 'Промокод применён: −75%';
+    punishPromoStatus.classList.add('ok');
+    refreshPunishPrices();
+  });
 
   punishSubmit.addEventListener('click', () => {
     const nick = punishNick.value.trim();
-    if (!nick) {
-      punishError.textContent = 'Пожалуйста, введите ваш ник в игре.';
-      punishNick.focus();
-      return;
-    }
-    if (nick.length < 3) {
-      punishError.textContent = 'Ник слишком короткий (минимум 3 символа).';
-      punishNick.focus();
-      return;
-    }
+    if (!nick) { punishError.textContent = 'Пожалуйста, введите ваш ник в игре.'; punishNick.focus(); return; }
+    if (nick.length < 3) { punishError.textContent = 'Ник слишком короткий (минимум 3 символа).'; punishNick.focus(); return; }
 
     const type = punishType.value;
     const opt = PUNISH_OPTIONS[type][parseInt(punishOption.value, 10)];
+    const base = opt.price;
+    const usePromo = punishPromoApplied && isPromoActive();
+    const final = usePromo ? base - base * PROMO_DISCOUNT : base;
+
+    let priceText = fmtRub(final);
+    if (usePromo) priceText += ' (промокод NewYear −75%, было ' + fmtRub(base) + ')';
 
     const message =
-      'Привет! Хочу оформить предзаказ на сервере LTSPST.\n\n' +
+      'Привет! Хочу оформить предзаказ на сервере MontyWorld.\n\n' +
       'Услуга: ' + type + '\n' +
       'Вариант: ' + opt.label + '\n' +
-      'Цена: ' + opt.price + ' ₽\n' +
+      'Цена: ' + priceText + '\n' +
       'Мой ник в игре: ' + nick + '\n\n' +
       'Пожалуйста, подтвердите предзаказ.';
 
     const url = TG_LINK + '?text=' + encodeURIComponent(message);
+    if (usePromo) markPromoUsed(nick);
     window.open(url, '_blank', 'noopener');
     closePunish();
+  });
+
+  // ===== МОНЕТЫ =====
+  const coinSlider = document.getElementById('coinSlider');
+  const coinAmount = document.getElementById('coinAmount');
+  const coinPrice = document.getElementById('coinPrice');
+  const coinsBuyBtn = document.getElementById('coinsBuyBtn');
+
+  const coinsOverlay = document.getElementById('coinsOverlay');
+  const coinsClose = document.getElementById('coinsClose');
+  const coinsModalDesc = document.getElementById('coinsModalDesc');
+  const coinsNick = document.getElementById('coinsNick');
+  const coinsPromoInput = document.getElementById('coinsPromoInput');
+  const coinsPromoApply = document.getElementById('coinsPromoApply');
+  const coinsPromoStatus = document.getElementById('coinsPromoStatus');
+  const coinsPriceBase = document.getElementById('coinsPriceBase');
+  const coinsPriceDiscountRow = document.getElementById('coinsPriceDiscountRow');
+  const coinsPriceDiscount = document.getElementById('coinsPriceDiscount');
+  const coinsPriceFinal = document.getElementById('coinsPriceFinal');
+  const coinsError = document.getElementById('coinsError');
+  const coinsSubmit = document.getElementById('coinsSubmit');
+  let coinsPromoApplied = false;
+  let coinsAmountValue = 1000;
+
+  function refreshCoinsSlider() {
+    coinsAmountValue = parseInt(coinSlider.value, 10);
+    coinAmount.textContent = coinsAmountValue;
+    coinPrice.textContent = coinsAmountValue;
+  }
+  coinSlider.addEventListener('input', refreshCoinsSlider);
+  refreshCoinsSlider();
+
+  function refreshCoinsPrices() {
+    const base = coinsAmountValue; // 1MCoin = 1₽
+    coinsPriceBase.textContent = fmtRub(base);
+    if (coinsPromoApplied && isPromoActive()) {
+      const disc = base * PROMO_DISCOUNT;
+      coinsPriceDiscountRow.style.display = 'flex';
+      coinsPriceDiscount.textContent = '−' + fmtRub(disc);
+      coinsPriceFinal.textContent = fmtRub(base - disc);
+    } else {
+      coinsPriceDiscountRow.style.display = 'none';
+      coinsPriceFinal.textContent = fmtRub(base);
+    }
+    coinsModalDesc.textContent = coinsAmountValue + ' MCoin = ' + coinsAmountValue + ' ₽';
+  }
+
+  function openCoins() {
+    coinsPromoApplied = false;
+    coinsPromoInput.value = '';
+    coinsPromoStatus.textContent = '';
+    coinsPromoStatus.className = 'promo-status';
+    coinsNick.value = '';
+    coinsError.textContent = '';
+    refreshCoinsPrices();
+    coinsOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => coinsNick.focus(), 150);
+  }
+  function closeCoins() {
+    coinsOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  coinsBuyBtn.addEventListener('click', openCoins);
+  coinsClose.addEventListener('click', closeCoins);
+  coinsOverlay.addEventListener('click', (e) => { if (e.target === coinsOverlay) closeCoins(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && coinsOverlay.classList.contains('open')) closeCoins(); });
+
+  coinsPromoApply.addEventListener('click', () => {
+    const code = coinsPromoInput.value.trim();
+    const nick = coinsNick.value.trim();
+    coinsPromoStatus.className = 'promo-status';
+    if (!code) { coinsPromoStatus.textContent = 'Введите промокод.'; coinsPromoStatus.classList.add('err'); return; }
+    if (code.toLowerCase() !== PROMO_CODE.toLowerCase()) { coinsPromoStatus.textContent = 'Неверный промокод.'; coinsPromoStatus.classList.add('err'); return; }
+    if (!isPromoActive()) { coinsPromoStatus.textContent = 'Срок действия промокода истёк.'; coinsPromoStatus.classList.add('err'); return; }
+    if (!nick) { coinsPromoStatus.textContent = 'Сначала введите ник — промокод одноразовый.'; coinsPromoStatus.classList.add('err'); coinsNick.focus(); return; }
+    if (isPromoUsed(nick)) { coinsPromoStatus.textContent = 'Промокод уже использован этим ником.'; coinsPromoStatus.classList.add('err'); return; }
+    coinsPromoApplied = true;
+    coinsPromoStatus.textContent = 'Промокод применён: −75%';
+    coinsPromoStatus.classList.add('ok');
+    refreshCoinsPrices();
+  });
+
+  coinsSubmit.addEventListener('click', () => {
+    const nick = coinsNick.value.trim();
+    if (!nick) { coinsError.textContent = 'Пожалуйста, введите ваш ник в игре.'; coinsNick.focus(); return; }
+    if (nick.length < 3) { coinsError.textContent = 'Ник слишком короткий (минимум 3 символа).'; coinsNick.focus(); return; }
+
+    const base = coinsAmountValue;
+    const usePromo = coinsPromoApplied && isPromoActive();
+    const final = usePromo ? base - base * PROMO_DISCOUNT : base;
+
+    let priceText = fmtRub(final);
+    if (usePromo) priceText += ' (промокод NewYear −75%, было ' + fmtRub(base) + ')';
+
+    const message =
+      'Привет! Хочу оформить предзаказ на сервере MontyWorld.\n\n' +
+      'Товар: MCoin\n' +
+      'Количество: ' + base + ' MCoin\n' +
+      'Цена: ' + priceText + '\n' +
+      'Мой ник в игре: ' + nick + '\n\n' +
+      'Пожалуйста, подтвердите предзаказ.';
+
+    const url = TG_LINK + '?text=' + encodeURIComponent(message);
+    if (usePromo) markPromoUsed(nick);
+    window.open(url, '_blank', 'noopener');
+    closeCoins();
   });
 
   // Снег
