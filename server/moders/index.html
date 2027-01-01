@@ -1,304 +1,613 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Модерация — LTSPST Land</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<style>
-  @font-face {
-    font-family: 'Mojangles';
-    src: url('../Mojangles.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-  :root { 
-    --bg: #0b0d12; --bg-soft: #141821; --card: #181c26; 
-    --border: rgba(255, 255, 255, 0.08); --text: #e8ebf2; 
-    --muted: #9aa3b5; --accent: #7c5cff; --accent-2: #22d3ee; 
-    --grad: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%); 
-    --pixel-font: 'Press Start 2P', 'Courier New', monospace;
-    --java-font: 'Mojangles', 'Courier New', monospace;
-  }
-  
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body { font-family: var(--java-font); background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; position: relative; font-size: 18px; }
-  
-  .bg-grid { position: fixed; inset: 0; z-index: 0; background-image: linear-gradient(rgba(124, 92, 255, 0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(124, 92, 255, 0.10) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
-  .bg-glow { position: fixed; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(124, 92, 255, 0.25), transparent 40%), radial-gradient(circle at 80% 30%, rgba(34, 211, 238, 0.18), transparent 40%); pointer-events: none; z-index: 0; }
-  #snow-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-  
-  .container { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-  
-  /* --- НАВИГАЦИЯ (ШАПКА) --- */
-  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; position: relative; }
-  
-  .brand {
-    font-family: var(--pixel-font); font-weight: 400; font-size: 18px; letter-spacing: 1px;
-    background: linear-gradient(90deg, #7c5cff, #22d3ee, #7c5cff); background-size: 200% auto;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    text-shadow: 0 0 18px rgba(124,92,255,0.35); text-decoration: none; display: flex; align-items: center;
-    animation: gradient-shift 3s linear infinite;
-  }
-  @keyframes gradient-shift { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Модерация — MontyWorld</title>
 
-  .nav-links { display: flex; align-items: center; gap: 24px; }
-  .nav-links a { color: var(--muted); text-decoration: none; font-family: var(--pixel-font); font-size: 9px; transition: color 0.2s; letter-spacing: 0.5px; }
-  .nav-links a:hover, .nav-links a.active { color: var(--text); }
-  
-  /* --- БУРГЕР И МЕНЮ --- */
-  .menu-toggle { 
-    display: none; flex-direction: column; justify-content: center; align-items: center;
-    width: 44px; height: 44px; background: var(--bg-soft); border: 1px solid var(--border); 
-    border-radius: 10px; cursor: pointer; transition: border-color 0.2s; z-index: 50; position: relative; gap: 4px;
-  }
-  .menu-toggle:hover { border-color: rgba(124,92,255,0.5); }
-  .menu-toggle span { display: block; height: 2px; width: 20px; background: var(--text); border-radius: 2px; transition: transform 0.25s, opacity 0.25s; }
-  .menu-toggle.active span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-  .menu-toggle.active span:nth-child(2) { opacity: 0; }
-  .menu-toggle.active span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-  
-  .mobile-menu { 
-    position: absolute; top: 75px; right: 24px; width: 220px; background: var(--card); 
-    border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
-    display: flex; flex-direction: column; padding: 8px 0; z-index: 40; opacity: 0; 
-    visibility: hidden; transform: translateY(-10px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; 
-  }
-  .mobile-menu.open { opacity: 1; visibility: visible; transform: translateY(0); }
-  .mobile-menu a { 
-    color: var(--text); text-decoration: none; font-family: var(--pixel-font); font-size: 10px; 
-    padding: 14px 20px; border-bottom: 1px solid var(--border); transition: background 0.2s; display: block; 
-  }
-  .mobile-menu a:last-child { border-bottom: none; }
-  .mobile-menu a:hover, .mobile-menu a.active { background: rgba(255,255,255,0.05); color: var(--accent-2); }
+  <!-- ===== ЛОГОТИП ВО ВКЛАДКЕ ===== -->
+  <link rel="icon" type="image/png" href="../../logo.png">
+  <link rel="apple-touch-icon" href="../../logo.png">
+  <meta name="theme-color" content="#0b0d12">
 
-  /* --- КОНТЕНТ --- */
-  .page-content { padding: 20px 0 80px; text-align: center; }
-  .page-title { font-family: var(--pixel-font); font-size: clamp(16px, 3vw, 22px); margin-bottom: 30px; text-shadow: 0 0 20px rgba(34, 211, 238, 0.2); }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 
-  /* --- БЕГУЩАЯ СТРОКА (БЕЗ ФОНА) --- */
-  .ticker-container {
-    width: 100%; overflow: hidden; padding: 10px 0; margin-bottom: 30px;
-    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  }
-  .ticker {
-    display: inline-block; white-space: nowrap;
-    animation: ticker 25s linear infinite;
-  }
-  .ticker-item {
-    display: inline-block; font-family: var(--pixel-font); font-size: 12px;
-    margin: 0 40px; text-shadow: 0 0 15px currentColor;
-  }
-  /* Разные цвета для ников */
-  .ticker-item:nth-child(1) { color: #22d3ee; } /* Бирюзовый */
-  .ticker-item:nth-child(2) { color: #7c5cff; } /* Фиолетовый */
-  .ticker-item:nth-child(3) { color: #4ade80; } /* Зелёный */
-  .ticker-item:nth-child(4) { color: #fbbf24; } /* Жёлтый */
-  
-  @keyframes ticker {
-    0% { transform: translateX(100%); }
-    100% { transform: translateX(-100%); }
-  }
+  <style>
+    @font-face {
+      font-family: 'Mojangles';
+      src: url('../../Mojangles.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
 
-  /* Первая картинка (полный рост) */
-  .main-moder-image { display: flex; justify-content: center; margin-bottom: 40px; }
-  .main-moder-image img {
-    width: 260px; height: auto;
-    filter: drop-shadow(0 10px 25px rgba(0,0,0,0.6)); transition: transform 0.3s ease;
-  }
-  .main-moder-image img:hover { transform: scale(1.05) translateY(-5px); }
+    :root {
+      --bg: #0b0d12; --bg-soft: #141821; --card: #181c26;
+      --border: rgba(255, 255, 255, 0.08); --text: #e8ebf2;
+      --muted: #9aa3b5; --accent: #7c5cff; --accent-2: #22d3ee;
+      --grad: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+      --pixel-font: 'Press Start 2P', 'Courier New', monospace;
+      --java-font: 'Mojangles', 'Courier New', monospace;
+      --drawer-width: 280px;
+    }
 
-  /* Карточки */
-  .info-card { 
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px; 
-    padding: 24px; text-align: left; margin-bottom: 30px; transition: transform 0.2s, border-color 0.2s;
-  }
-  .info-card:hover { border-color: rgba(124, 92, 255, 0.4); }
-  .info-card h3 { font-family: var(--pixel-font); font-size: 11px; margin-bottom: 16px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .info-card p { font-family: var(--java-font); font-size: 18px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
-  /* Кнопки скачивания */
-  .download-btn {
-    display: inline-flex; align-items: center; gap: 10px; background: var(--bg-soft); border: 1px solid var(--border);
-    padding: 14px 24px; border-radius: 12px; color: var(--text); text-decoration: none; font-family: var(--pixel-font); font-size: 9px;
-    transition: all 0.2s; margin-bottom: 10px;
-  }
-  .download-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124, 92, 255, 0.3); }
-  .download-btn svg { width: 18px; height: 18px; fill: currentColor; }
+    body {
+      font-family: var(--java-font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+      font-size: 18px;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  /* --- БЛОК: ВТОРАЯ КАРТИНКА ВПЛОТНУЮ К КАРТОЧКЕ --- */
-  .moder-join-wrapper { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(124, 92, 255, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124, 92, 255, 0.10) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+    .bg-glow {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(124, 92, 255, 0.25), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(34, 211, 238, 0.18), transparent 40%);
+      pointer-events: none; z-index: 0;
+    }
+    #snow-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 
-  .moder-image-standalone { display: flex; justify-content: center; z-index: 2; margin-bottom: -15px; }
-  .moder-image-standalone img { width: 220px; height: auto; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.8)); transition: transform 0.3s ease; }
-  .moder-image-standalone img:hover { transform: scale(1.05) translateY(-5px); }
+    .container {
+      position: relative; z-index: 2;
+      max-width: 1080px; margin: 0 auto; padding: 0 24px;
+    }
 
-  .moder-join-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 35px 24px 24px 24px; text-align: left; width: 100%; z-index: 1;
-  }
+    /* ================= НАВИГАЦИЯ ================= */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 0; position: relative;
+    }
 
-  .moder-join-card h3 {
-    font-family: var(--pixel-font); font-size: 12px; margin-bottom: 12px; 
-    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
-    text-align: center;
-  }
+    .brand {
+      font-family: var(--pixel-font);
+      font-weight: 400;
+      font-size: 18px;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #7c5cff, #22d3ee, #7c5cff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 18px rgba(124,92,255,0.35);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      animation: gradient-shift 3s linear infinite;
+    }
+    @keyframes gradient-shift {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
 
-  .moder-join-card p { font-family: var(--java-font); font-size: 18px; color: var(--muted); margin-bottom: 20px; text-align: center; line-height: 1.5; }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-family: var(--pixel-font); font-size: 9px;
+      transition: color 0.2s; letter-spacing: 0.5px;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
 
-  .req-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 20px; margin-bottom: 24px; }
-  .req-list li { font-family: var(--java-font); font-size: 17px; color: var(--muted); line-height: 1.5; padding-left: 16px; position: relative; }
-  .req-list li::before { content: '>'; position: absolute; left: 0; color: var(--accent-2); }
-  .req-star { color: #ff4444; margin-left: 4px; font-weight: bold; }
-  
-  /* Кнопка отправки */
-  .donate-tag { 
-    display: inline-block; padding: 14px 24px; border-radius: 8px; width: 100%; text-align: center;
-    background: var(--grad); color: #fff; font-family: var(--pixel-font); font-size: 9px; text-decoration: none; 
-    transition: transform 0.15s, box-shadow 0.2s; 
-  }
-  .donate-tag:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124, 92, 255, 0.4); }
-  
-  footer { text-align: center; color: var(--muted); font-family: var(--pixel-font); font-size: 8px; padding: 40px 0 50px; line-height: 1.9; }
-  
-  @media (max-width: 720px) { 
-    .nav-links { display: none; } 
-    .menu-toggle { display: flex; } 
-    .main-moder-image img { width: 200px; }
-    .moder-image-standalone img { width: 180px; }
-    .moder-image-standalone { margin-bottom: -10px; }
-    .ticker-item { font-size: 10px; margin: 0 20px; }
-  }
-</style>
+    /* ---- Бургер ---- */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 44px; height: 44px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      z-index: 50;
+      position: relative;
+      gap: 4px;
+    }
+    .menu-toggle:hover { border-color: rgba(124,92,255,0.5); }
+    .menu-toggle span {
+      display: block; height: 2px; width: 20px;
+      background: var(--text); border-radius: 2px;
+      transition: transform 0.25s, opacity 0.25s;
+    }
+    .menu-toggle.active span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .menu-toggle.active span:nth-child(2) { opacity: 0; }
+    .menu-toggle.active span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    /* ================= ВЫДВИЖНАЯ ПАНЕЛЬ СПРАВА ================= */
+    .drawer-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .drawer-overlay.active { opacity: 1; visibility: visible; }
+
+    .mobile-menu {
+      position: fixed;
+      top: 0; right: 0;
+      height: 100dvh;
+      width: var(--drawer-width);
+      max-width: 85vw;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.6);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+    }
+    .mobile-menu.open { transform: translateX(0); }
+
+    .mobile-menu-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .mobile-menu-title {
+      font-family: var(--pixel-font);
+      font-size: 10px;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+    .mobile-menu-close {
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: 1.4rem; line-height: 1;
+      padding: 6px 10px; border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .mobile-menu-close:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+
+    .mobile-menu a {
+      color: var(--text);
+      text-decoration: none;
+      font-family: var(--pixel-font);
+      font-size: 10px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+      display: block;
+    }
+    .mobile-menu a:last-child { border-bottom: none; }
+    .mobile-menu a:hover, .mobile-menu a.active {
+      background: rgba(255,255,255,0.05);
+      color: var(--accent-2);
+    }
+
+    /* ================= КОНТЕНТ ================= */
+    .page-content { padding: 20px 0 80px; text-align: center; }
+    .page-title {
+      font-family: var(--pixel-font);
+      font-size: clamp(16px, 3vw, 22px);
+      margin-bottom: 30px;
+      text-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+    }
+
+    /* ================= БЕГУЩАЯ СТРОКА ================= */
+    .ticker-container {
+      width: 100%; overflow: hidden; padding: 10px 0; margin-bottom: 30px;
+      mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    }
+    .ticker {
+      display: inline-block; white-space: nowrap;
+      animation: ticker 25s linear infinite;
+    }
+    .ticker-item {
+      display: inline-block; font-family: var(--pixel-font); font-size: 12px;
+      margin: 0 40px; text-shadow: 0 0 15px currentColor;
+    }
+    .ticker-item:nth-child(1) { color: #22d3ee; }
+    .ticker-item:nth-child(2) { color: #7c5cff; }
+    .ticker-item:nth-child(3) { color: #4ade80; }
+    .ticker-item:nth-child(4) { color: #fbbf24; }
+
+    @keyframes ticker {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* ================= КАРТИНКА МОДЕРАТОРА ================= */
+    .main-moder-image { display: flex; justify-content: center; margin-bottom: 40px; }
+    .main-moder-image img {
+      width: 260px; height: auto;
+      filter: drop-shadow(0 10px 25px rgba(0,0,0,0.6));
+      transition: transform 0.3s ease;
+    }
+    .main-moder-image img:hover { transform: scale(1.05) translateY(-5px); }
+
+    /* ================= КАРТОЧКИ ================= */
+    .info-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; text-align: left; margin-bottom: 30px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .info-card:hover { border-color: rgba(124, 92, 255, 0.4); }
+    .info-card h3 {
+      font-family: var(--pixel-font); font-size: 11px; margin-bottom: 16px;
+      background: var(--grad); -webkit-background-clip: text;
+      background-clip: text; color: transparent;
+    }
+    .info-card p {
+      font-family: var(--java-font); font-size: 18px;
+      color: var(--muted); margin-bottom: 20px; line-height: 1.5;
+    }
+
+    /* ================= КНОПКИ СКАЧИВАНИЯ ================= */
+    .download-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      padding: 14px 24px; border-radius: 12px;
+      color: var(--text); text-decoration: none;
+      font-family: var(--pixel-font); font-size: 9px;
+      transition: all 0.2s; margin-bottom: 10px;
+    }
+    .download-btn:hover {
+      background: var(--accent); border-color: var(--accent);
+      color: #fff; transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(124, 92, 255, 0.3);
+    }
+    .download-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* ================= ВТОРАЯ КАРТИНКА + КАРТОЧКА ================= */
+    .moder-join-wrapper {
+      display: flex; flex-direction: column; align-items: center; margin-top: 10px;
+    }
+    .moder-image-standalone {
+      display: flex; justify-content: center; z-index: 2; margin-bottom: -15px;
+    }
+    .moder-image-standalone img {
+      width: 220px; height: auto;
+      filter: drop-shadow(0 15px 25px rgba(0,0,0,0.8));
+      transition: transform 0.3s ease;
+    }
+    .moder-image-standalone img:hover { transform: scale(1.05) translateY(-5px); }
+
+    .moder-join-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 35px 24px 24px 24px;
+      text-align: left; width: 100%; z-index: 1;
+    }
+    .moder-join-card h3 {
+      font-family: var(--pixel-font); font-size: 12px; margin-bottom: 12px;
+      background: var(--grad); -webkit-background-clip: text;
+      background-clip: text; color: transparent; text-align: center;
+    }
+    .moder-join-card p {
+      font-family: var(--java-font); font-size: 18px;
+      color: var(--muted); margin-bottom: 20px; text-align: center; line-height: 1.5;
+    }
+
+    .req-list {
+      list-style: none; display: flex; flex-direction: column; gap: 12px;
+      margin-top: 20px; margin-bottom: 24px;
+    }
+    .req-list li {
+      font-family: var(--java-font); font-size: 17px;
+      color: var(--muted); line-height: 1.5;
+      padding-left: 16px; position: relative;
+    }
+    .req-list li::before {
+      content: '>'; position: absolute; left: 0; color: var(--accent-2);
+    }
+    .req-star { color: #ff4444; margin-left: 4px; font-weight: bold; }
+
+    .donate-tag {
+      display: inline-block; padding: 14px 24px; border-radius: 8px;
+      width: 100%; text-align: center;
+      background: var(--grad); color: #fff;
+      font-family: var(--pixel-font); font-size: 9px;
+      text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .donate-tag:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(124, 92, 255, 0.4);
+    }
+
+    footer {
+      text-align: center; color: var(--muted);
+      font-family: var(--pixel-font); font-size: 8px;
+      padding: 40px 0 50px; line-height: 1.9;
+    }
+
+    /* ================= МОБИЛЬНАЯ ВЕРСИЯ ================= */
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: flex; }
+      .main-moder-image img { width: 200px; }
+      .moder-image-standalone img { width: 180px; }
+      .moder-image-standalone { margin-bottom: -10px; }
+      .ticker-item { font-size: 10px; margin: 0 20px; }
+      :root { --drawer-width: 240px; }
+    }
+
+    /* ================= ДОСТУПНОСТЬ ================= */
+    @media (prefers-reduced-motion: reduce) {
+      .brand, .ticker { animation: none; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<div class="bg-grid"></div>
-<div class="bg-glow"></div>
-<canvas id="snow-canvas"></canvas>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <canvas id="snow-canvas"></canvas>
 
-<div class="container">
-  <nav>
-    <a href="../index.html" class="brand">LTSPST</a>
-    <div class="nav-links">
-      <a href="../donate/">Донат</a>
-      <a href="../rules/">Правила</a>
-      <a href="../moders/" class="active">Модерация</a>
-    </div>
-    <button class="menu-toggle" id="menuToggle" aria-label="Меню"><span></span><span></span><span></span></button>
-    <div class="mobile-menu" id="mobileMenu">
-      <a href="../index.html">Главная</a>
-      <a href="../donate/">Донат</a>
-      <a href="../rules/">Правила</a>
-      <a href="../moders/" class="active">Модерация</a>
-    </div>
-  </nav>
+  <div class="container">
+    <nav>
+      <a href="../../index.html" class="brand">MontyWorld</a>
 
-  <div class="page-content">
-    
-    <!-- БЕГУЩАЯ СТРОКА (БЕЗ ФОНА) -->
-    <div class="ticker-container">
-      <div class="ticker">
-        <span class="ticker-item">Timoxich_Prosto</span>
-        <span class="ticker-item">Igoryanprosto</span>
-        <span class="ticker-item">SPIRIDUY</span>
-        <span class="ticker-item">Swizzzy</span>
-      </div>
-    </div>
-
-    <h2 class="page-title">Набор в команду</h2>
-
-    <!-- ПЕРВАЯ КАРТИНКА -->
-    <div class="main-moder-image">
-      <img src="moder1.png" alt="Модератор в полный рост">
-    </div>
-    
-    <!-- БЛОК 1: Документы -->
-    <div class="info-card">
-      <h3>Документы для ознакомления</h3>
-      <p>Перед подачей заявки обязательно изучите правила сервера и требования к анкете. Вы можете скачать файлы ниже.</p>
-      
-      <div style="display: flex; gap: 14px; flex-wrap: wrap;">
-        <a href="1.rules.doc" class="download-btn" download>
-          <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-          Скачать правила (.doc)
-        </a>
-        <a href="2.moders.doc" class="download-btn" download>
-          <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-          Скачать анкету (.doc)
-        </a>
-      </div>
-    </div>
-
-    <!-- БЛОК 2: ВТОРАЯ КАРТИНКА -->
-    <div class="moder-join-wrapper">
-      <div class="moder-image-standalone">
-        <img src="moder2.png" alt="Требования к модератору">
+      <div class="nav-links">
+        <a href="../">Сервер</a>
+        <a href="../donate/">Донат</a>
+        <a href="../rules/">Правила</a>
+        <a href="../moders/" class="active">Модерация</a>
       </div>
 
-      <div class="moder-join-card">
-        <h3>Как стать модератором</h3>
-        <p>Если вы прочитали правила и готовы подать заявку, заполните анкету и отправьте её на нашу почту.</p>
-        
-        <ul class="req-list">
-          <li>Заполните все обязательные поля в анкете <span class="req-star">*</span></li>
-          <li>Возраст от 14 лет <span class="req-star">*</span></li>
-          <li>Отправьте заполненный файл на почту: <strong>d220dx@gmail.com</strong></li>
-          <li>Все файлы хранятся строго у создателя сервера</li>
-        </ul>
-
-        <a class="donate-tag" href="mailto:d220dx@gmail.com?subject=Заявка на модератора LTSPST&body=Привет! Прикрепляю свою анкету на должность модератора.">
-          Отправить заявку на почту
-        </a>
-      </div>
-    </div>
-
+      <button class="menu-toggle" id="menuToggle" aria-label="Меню" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
   </div>
 
-  <footer>Ждём тебя на LTSPST Land<br><br>©2026 | Проект LTSPST | Официальный сайт</footer>
-</div>
+  <div class="drawer-overlay" id="drawerOverlay"></div>
 
-<script>
-  const toggle = document.getElementById('menuToggle');
-  const menu = document.getElementById('mobileMenu');
+  <aside class="mobile-menu" id="mobileMenu" role="menu" aria-label="Мобильное меню">
+    <div class="mobile-menu-header">
+      <span class="mobile-menu-title">Меню</span>
+      <button class="mobile-menu-close" id="drawerClose" aria-label="Закрыть меню">✕</button>
+    </div>
+    <a href="../../index.html" role="menuitem">Главная</a>
+    <a href="../" role="menuitem">Сервер</a>
+    <a href="../donate/" role="menuitem">Донат</a>
+    <a href="../rules/" role="menuitem">Правила</a>
+    <a href="../moders/" class="active" role="menuitem">Модерация</a>
+  </aside>
 
-  toggle.addEventListener('click', (e) => { 
-    e.stopPropagation();
-    toggle.classList.toggle('active'); 
-    menu.classList.toggle('open'); 
-  });
+  <div class="container">
+    <div class="page-content">
 
-  document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target) && !toggle.contains(e.target)) {
-      toggle.classList.remove('active');
+      <!-- БЕГУЩАЯ СТРОКА -->
+      <div class="ticker-container">
+        <div class="ticker">
+          <span class="ticker-item">Timoxich_Prosto</span>
+          <span class="ticker-item">Igoryanprosto</span>
+          <span class="ticker-item">SPIRIDUY</span>
+          <span class="ticker-item">Swizzzy</span>
+        </div>
+      </div>
+
+      <h2 class="page-title">Набор в команду</h2>
+
+      <!-- ПЕРВАЯ КАРТИНКА -->
+      <div class="main-moder-image">
+        <img src="moder1.png" alt="Модератор в полный рост">
+      </div>
+
+      <!-- БЛОК 1: Документы -->
+      <div class="info-card">
+        <h3>Документы для ознакомления</h3>
+        <p>Перед подачей заявки обязательно изучите правила сервера и требования к анкете. Вы можете скачать файлы ниже.</p>
+
+        <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+          <a href="rules.pdf" class="download-btn" download>
+            <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            Скачать правила
+          </a>
+          <a href="anketa_moderator.docx" class="download-btn" download>
+            <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            Скачать анкету
+          </a>
+          <a href="zayavka_logov.docx" class="download-btn" download>
+            <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            Заявка на логи
+          </a>
+        </div>
+      </div>
+
+      <!-- БЛОК 2: ВТОРАЯ КАРТИНКА -->
+      <div class="moder-join-wrapper">
+        <div class="moder-image-standalone">
+          <img src="moder2.png" alt="Требования к модератору">
+        </div>
+
+        <div class="moder-join-card">
+          <h3>Как стать модератором</h3>
+          <p>Если вы прочитали правила и готовы подать заявку, заполните анкету и отправьте её на нашу почту.</p>
+
+          <ul class="req-list">
+            <li>Заполните все обязательные поля в анкете <span class="req-star">*</span></li>
+            <li>Возраст от 14 лет <span class="req-star">*</span></li>
+            <li>Отправьте заполненный файл на почту: <strong>d220dx@gmail.com</strong></li>
+            <li>Все файлы хранятся строго у создателя сервера</li>
+          </ul>
+
+          <a class="donate-tag" href="mailto:d220dx@gmail.com?subject=Заявка%20на%20модератора%20MontyWorld&body=Привет!%20Прикрепляю%20свою%20анкету%20на%20должность%20модератора.">
+            Отправить заявку на почту
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <footer>
+      Ждём тебя на MontyWorld<br><br>©2027 | Проект montanovvv | Официальный сайт
+    </footer>
+  </div>
+
+  <script>
+    // ===== МЕНЮ СПРАВА =====
+    const toggle = document.getElementById('menuToggle');
+    const menu = document.getElementById('mobileMenu');
+    const overlayMenu = document.getElementById('drawerOverlay');
+    const drawerClose = document.getElementById('drawerClose');
+
+    function openMenu() {
+      menu.classList.add('open');
+      overlayMenu.classList.add('active');
+      toggle.classList.add('active');
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMenu() {
       menu.classList.remove('open');
+      overlayMenu.classList.remove('active');
+      toggle.classList.remove('active');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
     }
-  });
 
-  // Снег
-  (function snow() {
-    const canvas = document.getElementById('snow-canvas');
-    const ctx = canvas.getContext('2d');
-    let W, H, flakes = [];
-    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-    window.addEventListener('resize', resize); resize();
-    for (let i = 0; i < 90; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.5 + 0.8, speedY: Math.random() * 0.7 + 0.3, speedX: Math.random() * 0.4 - 0.2, alpha: Math.random() * 0.5 + 0.3, phase: Math.random() * Math.PI * 2 });
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      for (let f of flakes) {
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,255,255,${f.alpha})`; ctx.fill();
-        f.y += f.speedY; f.x += f.speedX + Math.sin(f.phase) * 0.3; f.phase += 0.008;
-        if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
-        if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5;
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (menu.classList.contains('open')) closeMenu(); else openMenu();
+    });
+    drawerClose.addEventListener('click', closeMenu);
+    overlayMenu.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        closeMenu();
+        toggle.focus();
       }
-      requestAnimationFrame(draw);
-    }
-    draw();
-  })();
-</script>
+    });
+    document.querySelectorAll('#mobileMenu a').forEach(a => a.addEventListener('click', closeMenu));
+
+    // ===== СНЕГ НА CANVAS =====
+    (function snow() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const reduceMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) return;
+
+      let W = 0, H = 0, dpr = 1;
+      let flakes = [];
+      let rafId = null;
+
+      const MAX_FLAKES = 90;
+      const MIN_FLAKES = 30;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const area = W * H;
+        const count = Math.max(MIN_FLAKES, Math.min(MAX_FLAKES, Math.floor(area / 18000)));
+
+        if (flakes.length < count) {
+          for (let i = flakes.length; i < count; i++) flakes.push(makeFlake(true));
+        } else if (flakes.length > count) {
+          flakes.length = count;
+        }
+      }
+
+      function makeFlake(randomY) {
+        return {
+          x: Math.random() * W,
+          y: randomY ? Math.random() * H : -10,
+          r: Math.random() * 2 + 1.2,
+          vy: Math.random() * 0.6 + 0.35,
+          vx: (Math.random() - 0.5) * 0.25,
+          driftPhase: Math.random() * Math.PI * 2,
+          driftSpeed: Math.random() * 0.002 + 0.0008,
+          alpha: Math.random() * 0.45 + 0.35,
+          isStar: Math.random() < 0.35,
+          rot: Math.random() * Math.PI,
+          rotSpeed: (Math.random() - 0.5) * 0.01
+        };
+      }
+
+      function drawFlake(f) {
+        ctx.globalAlpha = f.alpha;
+        ctx.fillStyle = '#ffffff';
+        if (f.isStar) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-f.r * 1.6, 0);
+          ctx.lineTo(f.r * 1.6, 0);
+          ctx.moveTo(0, -f.r * 1.6);
+          ctx.lineTo(0, f.r * 1.6);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.driftPhase += f.driftSpeed;
+          f.x += f.vx + Math.sin(f.driftPhase) * 0.6;
+          f.y += f.vy;
+          f.rot += f.rotSpeed;
+
+          if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+          if (f.x < -20) f.x = W + 20;
+          if (f.x > W + 20) f.x = -20;
+
+          drawFlake(f);
+        }
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVisibility() {
+        if (document.hidden) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      let resizeTimer = null;
+      function onResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 150);
+      }
+
+      resize();
+      rafId = requestAnimationFrame(tick);
+      window.addEventListener('resize', onResize);
+      document.addEventListener('visibilitychange', onVisibility);
+    })();
+  </script>
 </body>
 </html>
