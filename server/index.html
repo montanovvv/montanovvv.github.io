@@ -1,326 +1,917 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MontyWorld — сервер Minecraft</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<style>
-  @font-face {
-    font-family: 'Mojangles';
-    src: url('./Mojangles.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-  :root {
-    --bg: #0b0d12; --bg-soft: #141821; --card: #181c26;
-    --border: rgba(255,255,255,0.08); --text: #e8ebf2; --muted: #9aa3b5;
-    --accent: #7c5cff; --accent-2: #22d3ee;
-    --grad: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
-    --pixel-font: 'Press Start 2P', 'Courier New', monospace;
-    --java-font: 'Mojangles', 'Courier New', monospace;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body { font-family: var(--java-font); background: var(--bg); color: var(--text); line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; position: relative; font-size: 18px; }
-  .bg-grid { position: fixed; inset: 0; z-index: 0; background-image: linear-gradient(rgba(124,92,255,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(124,92,255,0.10) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
-  .bg-glow { position: fixed; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(124,92,255,0.25), transparent 40%), radial-gradient(circle at 80% 30%, rgba(34,211,238,0.18), transparent 40%); pointer-events: none; z-index: 0; }
-  #snow-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-  .container { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MontyWorld — сервер Minecraft</title>
 
-  /* --- НАВИГАЦИЯ (ШАПКА) --- */
-  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; position: relative; }
+  <!-- ===== ЛОГОТИП ВО ВКЛАДКЕ ===== -->
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="apple-touch-icon" href="../logo.png">
+  <meta name="theme-color" content="#0b0d12">
 
-  /* Переливающийся логотип */
-  .brand {
-    font-family: var(--pixel-font);
-    font-weight: 400;
-    font-size: 18px;
-    letter-spacing: 1px;
-    background: linear-gradient(90deg, #7c5cff, #22d3ee, #7c5cff);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-shadow: 0 0 18px rgba(124,92,255,0.35);
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    animation: gradient-shift 3s linear infinite;
-  }
-  @keyframes gradient-shift {
-    0% { background-position: 0% center; }
-    100% { background-position: 200% center; }
-  }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 
-  .nav-links { display: flex; align-items: center; gap: 24px; }
-  .nav-links a { color: var(--muted); text-decoration: none; font-family: var(--pixel-font); font-size: 9px; transition: color 0.2s; letter-spacing: 0.5px; }
-  .nav-links a:hover { color: var(--text); }
+  <style>
+    @font-face {
+      font-family: 'Mojangles';
+      src: url('./Mojangles.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
 
-  /* --- КНОПКА БУРГЕРА --- */
-  .menu-toggle {
-    display: none;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 44px;
-    height: 44px;
-    background: var(--bg-soft);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    cursor: pointer;
-    transition: border-color 0.2s;
-    z-index: 50;
-    position: relative;
-    gap: 4px;
-  }
-  .menu-toggle:hover { border-color: rgba(124,92,255,0.5); }
-  .menu-toggle span { display: block; height: 2px; width: 20px; background: var(--text); border-radius: 2px; transition: transform 0.25s, opacity 0.25s; }
-  .menu-toggle.active span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-  .menu-toggle.active span:nth-child(2) { opacity: 0; }
-  .menu-toggle.active span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+    :root {
+      --bg: #0b0d12; --bg-soft: #141821; --card: #181c26;
+      --border: rgba(255,255,255,0.08); --text: #e8ebf2; --muted: #9aa3b5;
+      --accent: #7c5cff; --accent-2: #22d3ee;
+      --grad: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+      --pixel-font: 'Press Start 2P', 'Courier New', monospace;
+      --java-font: 'Mojangles', 'Courier New', monospace;
+      --drawer-width: 280px;
+    }
 
-  /* --- ВЫПАДАЮЩЕЕ МЕНЮ --- */
-  .mobile-menu {
-    position: absolute;
-    top: 75px;
-    right: 24px;
-    width: 220px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    display: flex;
-    flex-direction: column;
-    padding: 8px 0;
-    z-index: 40;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-10px);
-    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
-  }
-  .mobile-menu.open {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-  }
-  .mobile-menu a {
-    color: var(--text);
-    text-decoration: none;
-    font-family: var(--pixel-font);
-    font-size: 10px;
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--border);
-    transition: background 0.2s;
-    display: block;
-  }
-  .mobile-menu a:last-child { border-bottom: none; }
-  .mobile-menu a:hover { background: rgba(255,255,255,0.05); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
-  /* --- ОСТАЛЬНОЙ КОНТЕНТ --- */
-  .hero { text-align: center; padding: 70px 0 70px; }
-  .badge { display: inline-block; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-soft); color: var(--muted); font-family: var(--pixel-font); font-size: 8px; margin-bottom: 26px; }
-  h1 { font-family: var(--pixel-font); font-size: clamp(22px, 5vw, 42px); font-weight: 400; letter-spacing: 1px; line-height: 1.6; text-shadow: 0 0 24px rgba(124,92,255,0.25); }
-  .hero h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hero p.lead { margin: 22px auto 0; max-width: 640px; color: var(--muted); font-size: 20px; line-height: 1.6; }
-  .hero-actions { margin-top: 36px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 12px; font-weight: 400; font-family: var(--pixel-font); font-size: 9px; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform 0.15s, background 0.2s, border-color 0.2s; letter-spacing: 0.5px; line-height: 1.4; }
-  .btn:hover { transform: translateY(-2px); }
-  .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 10px 30px rgba(124,92,255,0.35); }
-  .btn-ghost { background: var(--bg-soft); color: var(--text); border-color: var(--border); }
-  .btn-ghost:hover { border-color: rgba(255,255,255,0.2); }
-  .btn-tg { background: #229ed9; color: #fff; }
-  .btn-tg:hover { background: #2aaee9; }
-  .ip-card { max-width: 640px; margin: 60px auto 0; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; text-align: left; }
-  .ip-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; background: var(--bg-soft); border-radius: 12px; margin-top: 12px; }
-  .ip-row:first-child { margin-top: 0; }
-  .ip-label { font-family: var(--pixel-font); font-size: 8px; color: var(--muted); margin-bottom: 6px; }
-  .ip-value { font-family: var(--java-font); font-size: 20px; color: var(--accent-2); word-break: break-all; line-height: 1.5; }
-  .copy-btn { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; font-family: var(--pixel-font); font-size: 8px; cursor: pointer; white-space: nowrap; transition: background 0.2s; line-height: 1.4; }
-  .copy-btn:hover { background: rgba(255,255,255,0.06); }
-  .copy-status { text-align: center; font-family: var(--pixel-font); font-size: 8px; color: var(--accent-2); min-height: 18px; margin-top: 14px; }
-  section { padding: 60px 0; }
-  .section-title { text-align: center; font-family: var(--pixel-font); font-size: clamp(16px, 3vw, 22px); font-weight: 400; letter-spacing: 0.5px; margin-bottom: 40px; text-shadow: 0 0 20px rgba(34,211,238,0.2); }
-  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
-  .feature { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; transition: transform 0.2s, border-color 0.2s; }
-  .feature:hover { transform: translateY(-4px); border-color: rgba(124,92,255,0.4); }
-  .feature .icon { width: 42px; height: 42px; border-radius: 12px; background: var(--grad); display: grid; place-items: center; font-size: 20px; margin-bottom: 16px; }
-  .feature h3 { font-family: var(--pixel-font); font-size: 11px; font-weight: 400; margin-bottom: 10px; line-height: 1.5; }
-  .feature p { font-family: var(--java-font); font-size: 18px; color: var(--muted); line-height: 1.6; }
-  .versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-  .version { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 16px; padding: 28px; text-align: center; }
-  .version .label { font-family: var(--pixel-font); font-size: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-  .version .value { font-family: var(--pixel-font); font-size: 12px; font-weight: 400; margin-top: 12px; line-height: 1.5; }
-  .screens-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-  .screen-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: transform 0.2s, border-color 0.2s; }
-  .screen-card:hover { transform: translateY(-4px); border-color: rgba(34,211,238,0.4); }
-  .screen-card .img-wrap { position: relative; padding-top: 62%; background: var(--bg-soft); }
-  .screen-card .img-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-  .screen-card .img-placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-family: var(--pixel-font); font-size: 8px; text-align: center; padding: 12px; background: repeating-linear-gradient(45deg, rgba(124,92,255,0.06) 0 10px, transparent 10px 20px); }
-  .screen-card .caption { padding: 14px 18px; font-family: var(--java-font); font-size: 18px; color: var(--muted); border-top: 1px solid var(--border); line-height: 1.5; }
-  .cta { text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 56px 24px; }
-  .cta h2 { font-family: var(--pixel-font); font-size: 16px; margin-bottom: 16px; line-height: 1.7; }
-  .cta p { font-family: var(--java-font); font-size: 18px; color: var(--muted); margin-bottom: 28px; line-height: 1.6; }
-  footer { text-align: center; color: var(--muted); font-family: var(--pixel-font); font-size: 8px; padding: 40px 0 50px; line-height: 1.9; }
+    body {
+      font-family: var(--java-font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+      font-size: 18px;
+    }
 
-  @media (max-width: 720px) {
-    .nav-links { display: none; }
-    .menu-toggle { display: flex; }
-    .hero { padding: 50px 0 50px; }
-    .ip-row { flex-direction: column; align-items: stretch; text-align: center; }
-    .ip-row .ip-value { font-size: 18px; }
-    h1 { font-size: clamp(18px, 6vw, 26px); }
-    .section-title { font-size: clamp(13px, 4vw, 18px); }
-    .feature h3 { font-size: 10px; }
-    .feature p { font-size: 17px; }
-    .hero p.lead { font-size: 18px; }
-  }
-</style>
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(124,92,255,0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,92,255,0.10) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+    .bg-glow {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(124,92,255,0.25), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(34,211,238,0.18), transparent 40%);
+      pointer-events: none; z-index: 0;
+    }
+    #snow-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+    .container {
+      position: relative; z-index: 2;
+      max-width: 1080px; margin: 0 auto; padding: 0 24px;
+    }
+
+    /* ================= НАВИГАЦИЯ ================= */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 0; position: relative;
+    }
+
+    .brand {
+      font-family: var(--pixel-font);
+      font-weight: 400;
+      font-size: 18px;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #7c5cff, #22d3ee, #7c5cff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 18px rgba(124,92,255,0.35);
+      text-decoration: none;
+      display: flex; align-items: center;
+      animation: gradient-shift 3s linear infinite;
+    }
+    @keyframes gradient-shift {
+      0%   { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-family: var(--pixel-font); font-size: 9px;
+      transition: color 0.2s; letter-spacing: 0.5px;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ---- Бургер ---- */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 44px; height: 44px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      z-index: 50;
+      position: relative;
+      gap: 4px;
+    }
+    .menu-toggle:hover { border-color: rgba(124,92,255,0.5); }
+    .menu-toggle span {
+      display: block; height: 2px; width: 20px;
+      background: var(--text); border-radius: 2px;
+      transition: transform 0.25s, opacity 0.25s;
+    }
+    .menu-toggle.active span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .menu-toggle.active span:nth-child(2) { opacity: 0; }
+    .menu-toggle.active span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    /* ================= ВЫДВИЖНАЯ ПАНЕЛЬ СПРАВА ================= */
+    .drawer-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .drawer-overlay.active { opacity: 1; visibility: visible; }
+
+    .mobile-menu {
+      position: fixed;
+      top: 0; right: 0;
+      height: 100dvh;
+      width: var(--drawer-width);
+      max-width: 85vw;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.6);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+    }
+    .mobile-menu.open { transform: translateX(0); }
+
+    .mobile-menu-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .mobile-menu-title {
+      font-family: var(--pixel-font);
+      font-size: 10px;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+    .mobile-menu-close {
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: 1.4rem; line-height: 1;
+      padding: 6px 10px; border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .mobile-menu-close:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+
+    .mobile-menu a {
+      color: var(--text);
+      text-decoration: none;
+      font-family: var(--pixel-font);
+      font-size: 10px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+      display: block;
+    }
+    .mobile-menu a:last-child { border-bottom: none; }
+    .mobile-menu a:hover { background: rgba(255,255,255,0.05); }
+
+    /* ================= HERO ================= */
+    .hero { text-align: center; padding: 70px 0; }
+    .badge {
+      display: inline-block; padding: 6px 14px;
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--bg-soft); color: var(--muted);
+      font-family: var(--pixel-font); font-size: 8px; margin-bottom: 26px;
+    }
+    h1 {
+      font-family: var(--pixel-font);
+      font-size: clamp(22px, 5vw, 42px);
+      font-weight: 400; letter-spacing: 1px; line-height: 1.6;
+      text-shadow: 0 0 24px rgba(124,92,255,0.25);
+    }
+    .hero h1 span {
+      background: var(--grad);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+    }
+    .hero p.lead {
+      margin: 22px auto 0; max-width: 640px;
+      color: var(--muted); font-size: 20px; line-height: 1.6;
+    }
+    .hero-actions {
+      margin-top: 36px; display: flex; gap: 14px;
+      justify-content: center; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 24px; border-radius: 12px;
+      font-weight: 400; font-family: var(--pixel-font); font-size: 9px;
+      text-decoration: none; border: 1px solid transparent;
+      cursor: pointer; transition: transform 0.15s, background 0.2s, border-color 0.2s;
+      letter-spacing: 0.5px; line-height: 1.4;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--grad); color: #fff;
+      box-shadow: 0 10px 30px rgba(124,92,255,0.35);
+    }
+    .btn-ghost { background: var(--bg-soft); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.2); }
+    .btn-tg { background: #229ed9; color: #fff; }
+    .btn-tg:hover { background: #2aaee9; }
+
+    /* ================= СТАТУС РАЗРАБОТКИ ================= */
+    .dev-status {
+      max-width: 640px; margin: 60px auto 0;
+      background: var(--card);
+      border: 1px solid rgba(124,92,255,0.35);
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(124,92,255,0.12);
+    }
+    .dev-status .dev-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(124,92,255,0.15);
+      border: 1px solid rgba(124,92,255,0.4);
+      color: #c9b8ff;
+      font-family: var(--pixel-font); font-size: 8px;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+    .dev-status .dev-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 10px #22d3ee;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.5; transform: scale(0.8); }
+    }
+    .dev-status h2 {
+      font-family: var(--pixel-font);
+      font-size: clamp(13px, 3vw, 18px);
+      font-weight: 400;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      background: var(--grad);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+    }
+    .dev-status p {
+      font-family: var(--java-font);
+      font-size: 18px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ================= СЕКЦИИ + КАРУСЕЛЬ ================= */
+    section { padding: 60px 0; }
+    .section-title {
+      text-align: center;
+      font-family: var(--pixel-font);
+      font-size: clamp(16px, 3vw, 22px);
+      font-weight: 400; letter-spacing: 0.5px;
+      margin-bottom: 40px;
+      text-shadow: 0 0 20px rgba(34,211,238,0.2);
+    }
+
+    /* Обёртка карусели */
+    .carousel {
+      position: relative;
+    }
+    .carousel-track {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 4px 4px 18px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      cursor: grab;
+    }
+    .carousel-track::-webkit-scrollbar { display: none; }
+    .carousel-track.dragging { cursor: grabbing; scroll-snap-type: none; }
+
+    .carousel-track > * {
+      scroll-snap-align: start;
+      flex: 0 0 280px;
+      min-width: 280px;
+    }
+    @media (max-width: 720px) {
+      .carousel-track > * {
+        flex: 0 0 85%;
+        min-width: 85%;
+      }
+    }
+
+    /* Стрелки (для ПК) */
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px; height: 44px;
+      display: grid; place-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 5;
+      transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+      user-select: none;
+    }
+    .carousel-arrow:hover {
+      background: var(--bg-soft);
+      border-color: rgba(124,92,255,0.5);
+    }
+    .carousel-arrow:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+    .carousel-arrow.prev { left: -14px; }
+    .carousel-arrow.next { right: -14px; }
+
+    @media (max-width: 900px) {
+      .carousel-arrow { display: none; }
+    }
+
+    /* Точки */
+    .carousel-dots {
+      display: flex; justify-content: center; gap: 8px;
+      margin-top: 6px;
+    }
+    .carousel-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      border: none; padding: 0; cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .carousel-dot.active {
+      background: var(--accent-2);
+      transform: scale(1.25);
+    }
+
+    /* ================= ФИЧИ ================= */
+    .feature {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .feature:hover {
+      transform: translateY(-4px);
+      border-color: rgba(124,92,255,0.4);
+    }
+    .feature .icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--grad); display: grid; place-items: center;
+      font-size: 20px; margin-bottom: 16px;
+    }
+    .feature h3 {
+      font-family: var(--pixel-font); font-size: 11px;
+      font-weight: 400; margin-bottom: 10px; line-height: 1.5;
+    }
+    .feature p {
+      font-family: var(--java-font); font-size: 18px;
+      color: var(--muted); line-height: 1.6;
+    }
+
+    /* ================= ВЕРСИИ ================= */
+    .versions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .version {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px; text-align: center;
+    }
+    .version .label {
+      font-family: var(--pixel-font); font-size: 8px;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+    }
+    .version .value {
+      font-family: var(--pixel-font); font-size: 12px;
+      font-weight: 400; margin-top: 12px; line-height: 1.5;
+    }
+
+    /* ================= СКРИНШОТЫ ================= */
+    .screen-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .screen-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(34,211,238,0.4);
+    }
+    .screen-card .img-wrap {
+      position: relative; padding-top: 62%; background: var(--bg-soft);
+    }
+    .screen-card .img-wrap img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; image-rendering: pixelated;
+    }
+    .screen-card .img-placeholder {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      color: var(--muted); font-family: var(--pixel-font); font-size: 8px;
+      text-align: center; padding: 12px;
+      background: repeating-linear-gradient(
+        45deg, rgba(124,92,255,0.06) 0 10px, transparent 10px 20px
+      );
+    }
+    .screen-card .caption {
+      padding: 14px 18px; font-family: var(--java-font);
+      font-size: 18px; color: var(--muted);
+      border-top: 1px solid var(--border); line-height: 1.5;
+    }
+
+    .cta {
+      text-align: center; background: var(--card);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 56px 24px;
+    }
+    .cta h2 {
+      font-family: var(--pixel-font); font-size: 16px;
+      margin-bottom: 16px; line-height: 1.7;
+    }
+    .cta p {
+      font-family: var(--java-font); font-size: 18px;
+      color: var(--muted); margin-bottom: 28px; line-height: 1.6;
+    }
+
+    footer {
+      text-align: center; color: var(--muted);
+      font-family: var(--pixel-font); font-size: 8px;
+      padding: 40px 0 50px; line-height: 1.9;
+    }
+
+    /* ================= МОБИЛЬНАЯ ВЕРСИЯ ================= */
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: flex; }
+      .hero { padding: 50px 0; }
+      h1 { font-size: clamp(18px, 6vw, 26px); }
+      .section-title { font-size: clamp(13px, 4vw, 18px); }
+      .feature h3 { font-size: 10px; }
+      .feature p { font-size: 17px; }
+      .hero p.lead { font-size: 18px; }
+      :root { --drawer-width: 240px; }
+    }
+
+    /* ================= ДОСТУПНОСТЬ ================= */
+    @media (prefers-reduced-motion: reduce) {
+      .brand { animation: none; }
+      .dev-status .dev-dot { animation: none; }
+      .carousel-track { scroll-behavior: auto; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<div class="bg-grid"></div>
-<div class="bg-glow"></div>
-<canvas id="snow-canvas"></canvas>
 
-<div class="container">
-  <nav>
-    <a href="https://ltspst.github.io" class="brand">MontyWorld</a>
-    <div class="nav-links">
-      <a href="/server/donate">Донат</a>
-      <a href="/server/rules">Правила</a>
-      <a href="/server/moders">Модерация</a>
-    </div>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <canvas id="snow-canvas"></canvas>
 
-    <button class="menu-toggle" id="menuToggle" aria-label="Меню">
-      <span></span><span></span><span></span>
-    </button>
+  <div class="container">
+    <nav>
+      <a href="https://montanovvv.github.io" class="brand">MontyWorld</a>
 
-    <!-- Выпадающее меню -->
-    <div class="mobile-menu" id="mobileMenu">
-      <a href="/server/donate">Донат</a>
-      <a href="/server/rules">Правила</a>
-      <a href="/server/moders">Модерация</a>
-    </div>
-  </nav>
-
-  <header class="hero">
-    <div class="badge">Minecraft 1.7.2-26.3 · Выживание</div>
-    <h1>Уютный сервер<br><span>для выживания</span></h1>
-    <p class="lead">Экономика, работы, киты, приваты территорий и адекватная администрация. Строй базы и играй с друзьями.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#connect">Подключиться</a>
-      <a class="btn btn-ghost" href="https://t.me/LTSPST_srv" target="_blank" rel="noopener">Новости</a>
-    </div>
-    <div class="ip-card" id="connect">
-      <div class="ip-row">
-        <div>
-          <div class="ip-label">Java Edition</div>
-          <div class="ip-value">LTSPST.aternos.me:57480</div>
-        </div>
-        <button class="copy-btn" onclick="copyText('LTSPST.aternos.me:57480')">Копировать</button>
+      <div class="nav-links">
+        <a href="/server/donate">Донат</a>
+        <a href="/server/rules">Правила</a>
+        <a href="/server/moders">Модерация</a>
       </div>
-      <div class="ip-row">
-        <div>
-          <div class="ip-label">Bedrock Edition</div>
-          <div class="ip-value">Поддержка временно отключена</div>
-        </div>
-        <button class="copy-btn" onclick="copyText('LTSPST.aternos.me')">Копировать</button>
-      </div>
-      <div class="copy-status" id="copy-status"></div>
-    </div>
-  </header>
 
-  <section id="features">
-    <h2 class="section-title">Что есть на сервере</h2>
-    <div class="features">
-      <div class="feature"><div class="icon">⚔</div><h3>Выживание</h3><p>Классический режим без лишних правил.</p></div>
-      <div class="feature"><div class="icon">💰</div><h3>Экономика и магазин</h3><p>Зарабатывай деньги и покупай то, что нужно.</p></div>
-      <div class="feature"><div class="icon">🛠</div><h3>Работы (Jobs)</h3><p>Выбирай профессию и развивайся в ней.</p></div>
-      <div class="feature"><div class="icon">🎁</div><h3>Киты</h3><p>Стартовый набор для новичков и бонусы.</p></div>
-      <div class="feature"><div class="icon">🏠</div><h3>Приваты территорий</h3><p>Защищай свою базу от посторонних.</p></div>
-      <div class="feature"><div class="icon">📊</div><h3>Удобный скорборд</h3><p>Вся важная информация всегда на виду.</p></div>
-      <div class="feature"><div class="icon">🛡</div><h3>Адекватная администрация</h3><p>Быстрая помощь и честная модерация.</p></div>
-      <div class="feature"><div class="icon">🔄</div><h3>Регулярные обновления</h3><p>Сервер развивается и становится лучше.</p></div>
-    </div>
-  </section>
+      <button class="menu-toggle" id="menuToggle" aria-label="Меню" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </div>
 
-  <section id="screens">
-    <h2 class="section-title">Скриншоты</h2>
-    <div class="screens-grid">
-      <div class="screen-card"><div class="img-wrap"><div class="img-placeholder">Скрин 1<br>Спавн</div></div><div class="caption">Спавн-зона сервера</div></div>
-      <div class="screen-card"><div class="img-wrap"><div class="img-placeholder">Скрин 2<br>База</div></div><div class="caption">Игроки строят базу</div></div>
-      <div class="screen-card"><div class="img-wrap"><div class="img-placeholder">Скрин 3<br>Магазин</div></div><div class="caption">Экономика и магазин</div></div>
-    </div>
-  </section>
+  <!-- Оверлей -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
 
-  <section id="versions">
-    <h2 class="section-title">Версии и режим</h2>
-    <div class="versions">
-      <div class="version"><div class="label">Java Edition</div><div class="value">1.7.x – 26.3</div></div>
-      <div class="version"><div class="label">Bedrock Edition</div><div class="value">26.0 – 26.x</div></div>
-      <div class="version"><div class="label">Режим</div><div class="value">Выживание</div></div>
+  <!-- Выдвижная панель СПРАВА -->
+  <aside class="mobile-menu" id="mobileMenu" role="menu" aria-label="Мобильное меню">
+    <div class="mobile-menu-header">
+      <span class="mobile-menu-title">Меню</span>
+      <button class="mobile-menu-close" id="drawerClose" aria-label="Закрыть меню">✕</button>
     </div>
-  </section>
+    <a href="/server/donate" role="menuitem">Донат</a>
+    <a href="/server/rules" role="menuitem">Правила</a>
+    <a href="/server/moders" role="menuitem">Модерация</a>
+  </aside>
 
-  <section>
-    <div class="cta">
-      <h2>Следи за новостями</h2>
-      <p>Обновления, события и объявления — в нашем Telegram.</p>
+  <div class="container">
+    <header class="hero">
+      <div class="badge">Minecraft 1.7.2-26.3 · Выживание</div>
+      <h1>Уютный сервер<br><span>для выживания</span></h1>
+      <p class="lead">Экономика, работы, киты, приваты территорий и адекватная администрация. Строй базы и играй с друзьями.</p>
       <div class="hero-actions">
-        <a class="btn btn-tg" href="https://t.me/LTSPST_servers" target="_blank" rel="noopener">Новости сервера</a>
-        <a class="btn btn-ghost" href="https://t.me/LTSPST_servers" target="_blank" rel="noopener">Telegram-канал</a>
+        <a class="btn btn-primary" href="https://t.me/montanovvv_srv" target="_blank" rel="noopener">Следить за новостями</a>
+        <a class="btn btn-ghost" href="#features">Что на сервере</a>
       </div>
-    </div>
-  </section>
 
-  <footer>Ждём тебя на MontyWorld<br><br>©2026 | Проект MontyWorld | Официальный сайт</footer>
-</div>
+      <!-- СТАТУС РАЗРАБОТКИ -->
+      <div class="dev-status" id="connect">
+        <div class="dev-badge">
+          <span class="dev-dot"></span>
+          В разработке
+        </div>
+        <h2>Сервер скоро откроется</h2>
+        <p>Сейчас мы дорабатываем плагины, экономику и защиту территорий. IP-адрес и дата открытия появятся здесь, а пока следи за новостями в Telegram.</p>
+      </div>
+    </header>
 
-<script>
-  function copyText(text) {
-    const status = document.getElementById('copy-status');
-    const done = () => { status.textContent = 'Скопировано: ' + text; setTimeout(() => status.textContent = '', 2500); };
-    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done).catch(done); } else { done(); }
-  }
+    <!-- ФИЧИ: ГОРИЗОНТАЛЬНАЯ КАРУСЕЛЬ -->
+    <section id="features">
+      <h2 class="section-title">Что есть на сервере</h2>
 
-  const toggle = document.getElementById('menuToggle');
-  const menu = document.getElementById('mobileMenu');
+      <div class="carousel" data-carousel>
+        <button class="carousel-arrow prev" data-arrow="prev" aria-label="Назад">‹</button>
+        <div class="carousel-track" data-track>
+          <div class="feature"><div class="icon">⚔</div><h3>Выживание</h3><p>Классический режим без лишних правил.</p></div>
+          <div class="feature"><div class="icon">💰</div><h3>Экономика и магазин</h3><p>Зарабатывай деньги и покупай то, что нужно.</p></div>
+          <div class="feature"><div class="icon">🛠</div><h3>Работы (Jobs)</h3><p>Выбирай профессию и развивайся в ней.</p></div>
+          <div class="feature"><div class="icon">🎁</div><h3>Киты</h3><p>Стартовый набор для новичков и бонусы.</p></div>
+          <div class="feature"><div class="icon">🏠</div><h3>Приваты территорий</h3><p>Защищай свою базу от посторонних.</p></div>
+          <div class="feature"><div class="icon">📊</div><h3>Удобный скорборд</h3><p>Вся важная информация всегда на виду.</p></div>
+          <div class="feature"><div class="icon">🛡</div><h3>Адекватная администрация</h3><p>Быстрая помощь и честная модерация.</p></div>
+          <div class="feature"><div class="icon">🔄</div><h3>Регулярные обновления</h3><p>Сервер развивается и становится лучше.</p></div>
+        </div>
+        <button class="carousel-arrow next" data-arrow="next" aria-label="Вперёд">›</button>
+        <div class="carousel-dots" data-dots></div>
+      </div>
+    </section>
 
-  toggle.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggle.classList.toggle('active');
-    menu.classList.toggle('open');
-  });
+    <!-- СКРИНШОТЫ: ГОРИЗОНТАЛЬНАЯ КАРУСЕЛЬ -->
+    <section id="screens">
+      <h2 class="section-title">Скриншоты</h2>
 
-  document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target) && !toggle.contains(e.target)) {
-      toggle.classList.remove('active');
+      <div class="carousel" data-carousel>
+        <button class="carousel-arrow prev" data-arrow="prev" aria-label="Назад">‹</button>
+        <div class="carousel-track" data-track>
+          <div class="screen-card">
+            <div class="img-wrap">
+              <img src="screens/spawn.png" alt="Спавн-зона сервера"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+              <div class="img-placeholder" style="display:none;">Скрин 1<br>Спавн</div>
+            </div>
+            <div class="caption">Спавн-зона сервера</div>
+          </div>
+
+          <div class="screen-card">
+            <div class="img-wrap">
+              <img src="screens/base.png" alt="Игроки строят базу"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+              <div class="img-placeholder" style="display:none;">Скрин 2<br>База</div>
+            </div>
+            <div class="caption">Игроки строят базу</div>
+          </div>
+
+          <div class="screen-card">
+            <div class="img-wrap">
+              <img src="screens/shop.png" alt="Экономика и магазин"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+              <div class="img-placeholder" style="display:none;">Скрин 3<br>Магазин</div>
+            </div>
+            <div class="caption">Экономика и магазин</div>
+          </div>
+        </div>
+        <button class="carousel-arrow next" data-arrow="next" aria-label="Вперёд">›</button>
+        <div class="carousel-dots" data-dots></div>
+      </div>
+    </section>
+
+    <section id="versions">
+      <h2 class="section-title">Версии и режим</h2>
+      <div class="versions">
+        <div class="version"><div class="label">Java Edition</div><div class="value">1.7.x – 26.3</div></div>
+        <div class="version"><div class="label">Bedrock Edition</div><div class="value">26.0 – 26.x</div></div>
+        <div class="version"><div class="label">Режим</div><div class="value">Выживание</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="cta">
+        <h2>Следи за новостями</h2>
+        <p>Обновления, события и объявления — в нашем Telegram.</p>
+        <div class="hero-actions">
+          <a class="btn btn-tg" href="https://t.me/montanovvv_servers" target="_blank" rel="noopener">Новости сервера</a>
+          <a class="btn btn-ghost" href="https://t.me/montanovvv_servers" target="_blank" rel="noopener">Telegram-канал</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>Ждём тебя на MontyWorld<br><br>©2027 | Проект montanovvv | Официальный сайт</footer>
+  </div>
+
+  <script>
+    // ===== ВЫДВИЖНОЕ МЕНЮ СПРАВА =====
+    const toggle = document.getElementById('menuToggle');
+    const menu = document.getElementById('mobileMenu');
+    const overlay = document.getElementById('drawerOverlay');
+    const closeBtn = document.getElementById('drawerClose');
+
+    function openMenu() {
+      menu.classList.add('open');
+      overlay.classList.add('active');
+      toggle.classList.add('active');
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
       menu.classList.remove('open');
+      overlay.classList.remove('active');
+      toggle.classList.remove('active');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
     }
-  });
 
-  (function snow() {
-    const canvas = document.getElementById('snow-canvas');
-    const ctx = canvas.getContext('2d');
-    let W, H, flakes = [];
-    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-    window.addEventListener('resize', resize); resize();
-    for (let i = 0; i < 90; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.5 + 0.8, speedY: Math.random() * 0.7 + 0.3, speedX: Math.random() * 0.4 - 0.2, alpha: Math.random() * 0.5 + 0.3, phase: Math.random() * Math.PI * 2 });
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      for (let f of flakes) {
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,255,255,${f.alpha})`; ctx.fill();
-        f.y += f.speedY; f.x += f.speedX + Math.sin(f.phase) * 0.3; f.phase += 0.008;
-        if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
-        if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5;
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (menu.classList.contains('open')) closeMenu();
+      else openMenu();
+    });
+
+    closeBtn.addEventListener('click', closeMenu);
+    overlay.addEventListener('click', closeMenu);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        closeMenu();
+        toggle.focus();
       }
-      requestAnimationFrame(draw);
-    }
-    draw();
-  })();
-</script>
+    });
+
+    document.querySelectorAll('#mobileMenu a').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    // ===== КАРУСЕЛИ =====
+    (function initCarousels() {
+      const carousels = document.querySelectorAll('[data-carousel]');
+
+      carousels.forEach(carousel => {
+        const track = carousel.querySelector('[data-track]');
+        const prevBtn = carousel.querySelector('[data-arrow="prev"]');
+        const nextBtn = carousel.querySelector('[data-arrow="next"]');
+        const dotsWrap = carousel.querySelector('[data-dots]');
+        const items = Array.from(track.children);
+
+        // Ширина шага = ширина элемента + gap
+        const getStep = () => {
+          const first = items[0];
+          if (!first) return 0;
+          const style = getComputedStyle(track);
+          const gap = parseFloat(style.columnGap || style.gap || '0') || 0;
+          return first.getBoundingClientRect().width + gap;
+        };
+
+        // Точки
+        function buildDots() {
+          dotsWrap.innerHTML = '';
+          const visible = Math.max(1, Math.floor(track.clientWidth / getStep()));
+          const pages = Math.max(1, items.length - visible + 1);
+
+          for (let i = 0; i < pages; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'carousel-dot';
+            dot.setAttribute('aria-label', 'Перейти к элементу ' + (i + 1));
+            dot.addEventListener('click', () => {
+              track.scrollTo({ left: getStep() * i, behavior: 'smooth' });
+            });
+            dotsWrap.appendChild(dot);
+          }
+          updateUI();
+        }
+
+        function updateUI() {
+          const step = getStep();
+          const maxScroll = track.scrollWidth - track.clientWidth;
+          const idx = Math.round(track.scrollLeft / step);
+
+          if (prevBtn) prevBtn.disabled = track.scrollLeft <= 2;
+          if (nextBtn) nextBtn.disabled = track.scrollLeft >= maxScroll - 2;
+
+          dotsWrap.querySelectorAll('.carousel-dot').forEach((d, i) => {
+            d.classList.toggle('active', i === idx);
+          });
+        }
+
+        // Кнопки
+        if (prevBtn) {
+          prevBtn.addEventListener('click', () => {
+            track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            track.scrollBy({ left: getStep(), behavior: 'smooth' });
+          });
+        }
+
+        // Обновление при скролле
+        let scrollTimer = null;
+        track.addEventListener('scroll', () => {
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(updateUI, 60);
+        }, { passive: true });
+
+        // Перетаскивание мышью (ПК)
+        let isDown = false;
+        let startX = 0;
+        let startScroll = 0;
+        let moved = false;
+
+        track.addEventListener('mousedown', (e) => {
+          isDown = true;
+          moved = false;
+          startX = e.pageX;
+          startScroll = track.scrollLeft;
+          track.classList.add('dragging');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isDown) return;
+          const dx = e.pageX - startX;
+          if (Math.abs(dx) > 3) moved = true;
+          track.scrollLeft = startScroll - dx;
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!isDown) return;
+          isDown = false;
+          track.classList.remove('dragging');
+        });
+
+        // Не даём кликать по ссылкам/картинкам после перетаскивания
+        track.addEventListener('click', (e) => {
+          if (moved) {
+            e.preventDefault();
+            e.stopPropagation();
+            moved = false;
+          }
+        }, true);
+
+        // Пересчёт точек при ресайзе
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(buildDots, 150);
+        });
+
+        buildDots();
+      });
+    })();
+
+    // ===== СНЕГ НА CANVAS (оптимизированный) =====
+    (function snow() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const reduceMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) return;
+
+      let W = 0, H = 0, dpr = 1;
+      let flakes = [];
+      let rafId = null;
+
+      const MAX_FLAKES = 90;
+      const MIN_FLAKES = 30;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const area = W * H;
+        const count = Math.max(
+          MIN_FLAKES,
+          Math.min(MAX_FLAKES, Math.floor(area / 18000))
+        );
+
+        if (flakes.length < count) {
+          for (let i = flakes.length; i < count; i++) flakes.push(makeFlake(true));
+        } else if (flakes.length > count) {
+          flakes.length = count;
+        }
+      }
+
+      function makeFlake(randomY) {
+        return {
+          x: Math.random() * W,
+          y: randomY ? Math.random() * H : -10,
+          r: Math.random() * 2 + 1.2,
+          vy: Math.random() * 0.6 + 0.35,
+          vx: (Math.random() - 0.5) * 0.25,
+          driftPhase: Math.random() * Math.PI * 2,
+          driftSpeed: Math.random() * 0.002 + 0.0008,
+          alpha: Math.random() * 0.45 + 0.35,
+          isStar: Math.random() < 0.35,
+          rot: Math.random() * Math.PI,
+          rotSpeed: (Math.random() - 0.5) * 0.01
+        };
+      }
+
+      function drawFlake(f) {
+        ctx.globalAlpha = f.alpha;
+        ctx.fillStyle = '#ffffff';
+
+        if (f.isStar) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-f.r * 1.6, 0);
+          ctx.lineTo(f.r * 1.6, 0);
+          ctx.moveTo(0, -f.r * 1.6);
+          ctx.lineTo(0, f.r * 1.6);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.driftPhase += f.driftSpeed;
+          f.x += f.vx + Math.sin(f.driftPhase) * 0.6;
+          f.y += f.vy;
+          f.rot += f.rotSpeed;
+
+          if (f.y > H + 10) {
+            f.y = -10;
+            f.x = Math.random() * W;
+          }
+          if (f.x < -20) f.x = W + 20;
+          if (f.x > W + 20) f.x = -20;
+
+          drawFlake(f);
+        }
+
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVisibility() {
+        if (document.hidden) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      let resizeTimer = null;
+      function onResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 150);
+      }
+
+      resize();
+      rafId = requestAnimationFrame(tick);
+      window.addEventListener('resize', onResize);
+      document.addEventListener('visibilitychange', onVisibility);
+    })();
+  </script>
 </body>
 </html>
