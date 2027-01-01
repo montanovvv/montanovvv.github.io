@@ -7,6 +7,11 @@
   <meta name="description" content="Официальный сайт ютубера montanovvv. Все проекты, соцсети и приватный браузер montanovvv Internet Browser на движке Firefox для Android.">
   <meta name="keywords" content="montanovvv, монтановвв, ютубер montanovvv, montanovvv Internet Browser, проекты montanovvv">
 
+  <!-- ===== ЛОГОТИП ВО ВКЛАДКЕ (использует logo.png) ===== -->
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <meta name="theme-color" content="#120608">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -23,9 +28,12 @@
       --accent2: #ff6b4a;
       --font-sans: "Manrope", -apple-system, sans-serif;
       --font-mono: "JetBrains Mono", monospace;
+      --drawer-width: 280px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: var(--font-sans);
@@ -37,12 +45,15 @@
       flex-direction: column;
       position: relative;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= АНИМИРОВАННАЯ СЕТКА ================= */
+    /* ================= ФОНОВАЯ СЕТКА ================= */
     .grid-bg {
       position: fixed; inset: 0; z-index: -2; pointer-events: none;
-      background-image: linear-gradient(rgba(255, 59, 59, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 59, 59, 0.09) 1px, transparent 1px);
+      background-image:
+        linear-gradient(rgba(255, 59, 59, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 59, 59, 0.09) 1px, transparent 1px);
       background-size: 48px 48px;
       animation: gridColorShift 12s ease-in-out infinite alternate;
       mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
@@ -55,92 +66,222 @@
       100% { filter: hue-rotate(-25deg) brightness(0.9); }
     }
 
-    /* ================= СНЕГ ================= */
-    .snow { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-    .snowflake {
-      position: absolute; top: -10px; color: #fff; opacity: 0.85;
-      animation-name: fall, drift; animation-timing-function: linear, ease-in-out;
-      animation-iteration-count: infinite, infinite; animation-direction: normal, alternate;
-      text-shadow: 0 0 6px rgba(255, 200, 200, 0.8);
+    /* ================= СНЕГ (CANVAS) ================= */
+    .snow-canvas {
+      position: fixed; inset: 0; z-index: -1;
+      pointer-events: none;
+      width: 100%; height: 100%;
     }
-    @keyframes fall { from { transform: translateY(-10px); } to { transform: translateY(105vh); } }
-    @keyframes drift { from { margin-left: -30px; } to { margin-left: 30px; } }
 
     /* ================= HEADER ================= */
     .header {
       position: sticky; top: 0; z-index: 100;
-      background: rgba(18, 6, 8, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 12px 24px;
+      background: rgba(18, 6, 8, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 24px;
     }
-    .header-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 1.2rem; letter-spacing: 0.5px; }
-    .header-logo img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; box-shadow: 0 4px 14px rgba(255, 59, 59, 0.35); }
+    .header-logo {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--text);
+      font-weight: 800; font-size: 1.2rem; letter-spacing: 0.5px;
+    }
+    .header-logo img {
+      width: 36px; height: 36px; border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 4px 14px rgba(255, 59, 59, 0.35);
+    }
     .header-nav { display: flex; gap: 26px; }
-    .header-nav a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: color 0.2s; position: relative; }
-    .header-nav a::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 0; height: 2px; background: var(--accent1); border-radius: 2px; transition: width 0.25s ease; }
+    .header-nav a {
+      color: var(--muted); text-decoration: none;
+      font-weight: 600; font-size: 0.95rem;
+      transition: color 0.2s; position: relative;
+    }
+    .header-nav a::after {
+      content: ""; position: absolute; left: 0; bottom: -4px;
+      width: 0; height: 2px; background: var(--accent1);
+      border-radius: 2px; transition: width 0.25s ease;
+    }
     .header-nav a:hover { color: var(--text); }
     .header-nav a:hover::after { width: 100%; }
 
-    .mobile-toggle { display: none; background: none; border: none; color: var(--text); font-size: 1.6rem; cursor: pointer; padding: 4px 10px; line-height: 1; border-radius: 8px; transition: background 0.2s; }
+    /* ---- Бургер (три полоски) ---- */
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 10px;
+      transition: background 0.2s;
+      line-height: 0;
+    }
     .mobile-toggle:hover { background: rgba(255, 59, 59, 0.12); }
+    .mobile-toggle:focus-visible {
+      outline: 2px solid var(--accent1);
+      outline-offset: 2px;
+    }
+    .mobile-toggle svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+    .mobile-toggle .bar {
+      transition: transform 0.25s ease, opacity 0.2s ease;
+      transform-origin: center;
+    }
+    .mobile-toggle.is-open .bar-top {
+      transform: translateY(6px) rotate(45deg);
+    }
+    .mobile-toggle.is-open .bar-mid {
+      opacity: 0;
+    }
+    .mobile-toggle.is-open .bar-bottom {
+      transform: translateY(-6px) rotate(-45deg);
+    }
+
+    /* ================= ВЫДВИЖНАЯ ПАНЕЛЬ СПРАВА ================= */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .drawer-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
 
     .mobile-menu {
-      display: none; flex-direction: column; background: var(--card); position: absolute; top: calc(100% + 8px); right: 16px;
-      min-width: 180px; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); overflow: hidden; animation: menuIn 0.18s ease;
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100dvh;
+      width: var(--drawer-width);
+      max-width: 85vw;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.6);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
     }
-    @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-    .mobile-menu.active { display: flex; }
-    .mobile-menu a { padding: 14px 18px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.95rem; border-bottom: 1px solid var(--border); transition: background 0.2s, color 0.2s; }
+    .mobile-menu.active {
+      transform: translateX(0);
+    }
+
+    .mobile-menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .mobile-menu-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+    .mobile-menu-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.4rem;
+      line-height: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .mobile-menu-close:hover {
+      background: var(--card-hover);
+      color: var(--text);
+    }
+
+    .mobile-menu a {
+      padding: 14px 20px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s, color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
     .mobile-menu a:last-child { border-bottom: none; }
     .mobile-menu a:hover { background: var(--card-hover); color: #ff8a8a; }
+    .mobile-menu a:active { background: rgba(255, 59, 59, 0.15); }
 
     /* ================= КОНТЕНТ ================= */
-    .container { max-width: 720px; width: 100%; margin: 0 auto; padding: 40px 18px; flex: 1; }
+    .container {
+      max-width: 720px; width: 100%; margin: 0 auto;
+      padding: 40px 18px; flex: 1;
+    }
 
     .profile { text-align: center; margin-bottom: 36px; position: relative; }
     .profile::before {
-      content: ""; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
-      width: 240px; height: 240px; background: radial-gradient(circle, rgba(255, 59, 59, 0.28), rgba(255, 107, 74, 0.12), transparent 70%);
+      content: ""; position: absolute; top: -10px; left: 50%;
+      transform: translateX(-50%);
+      width: 240px; height: 240px;
+      background: radial-gradient(circle, rgba(255, 59, 59, 0.28), rgba(255, 107, 74, 0.12), transparent 70%);
       z-index: -1; pointer-events: none;
     }
     h1 {
-      font-size: 2.5rem; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px;
-      background: linear-gradient(90deg, #ff6b4a, #ff3b3b); -webkit-background-clip: text; background-clip: text; color: transparent;
+      font-size: 2.5rem; font-weight: 800; letter-spacing: 1px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #ff6b4a, #ff3b3b);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
     }
-    .bio { color: var(--muted); font-size: 1rem; max-width: 500px; margin: 0 auto; }
+    .bio {
+      color: var(--muted); font-size: 1rem;
+      max-width: 500px; margin: 0 auto;
+    }
 
-    /* ===== ТАЙМЕР ===== */
-    .countdown-box {
-      background: linear-gradient(145deg, #220d10, #160709);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 36px;
-      text-align: center;
+    /* ================= СОЦСЕТИ ================= */
+    .section-title {
+      font-size: 1.15rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 1px;
+      font-weight: 700; margin-bottom: 14px;
     }
-    .countdown-title { font-size: 0.9rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 12px; }
-    .countdown-timer {
-      display: flex; justify-content: center; gap: 16px;
-      font-family: var(--font-mono); font-size: 1.8rem; font-weight: 600;
-      color: #ff8a8a;
-    }
-    .countdown-timer span { display: flex; flex-direction: column; align-items: center; }
-    .countdown-timer small { font-size: 0.7rem; color: var(--muted); font-weight: 400; letter-spacing: 1px; margin-top: 4px; }
-    .countdown-birthday { display: none; font-size: 1.4rem; font-weight: 800; color: #ff8a8a; }
 
-    /* ================= СОЦСЕТИ (2 КОЛОНКИ) ================= */
     .social-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
-      margin-bottom: 36px;
     }
     .social-btn {
-      display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px; border-radius: 14px;
-      text-decoration: none; font-weight: 700; font-size: 0.95rem; color: #fff; background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; padding: 14px 16px; border-radius: 14px;
+      text-decoration: none; font-weight: 700; font-size: 0.95rem;
+      color: #fff; background: var(--card);
+      border: 1px solid var(--border);
       transition: transform 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
     .social-btn svg { width: 20px; height: 20px; flex-shrink: 0; fill: currentColor; }
-    .social-btn:hover { transform: translateY(-3px); background: var(--card-hover); box-shadow: 0 10px 25px rgba(255, 59, 59, 0.15); }
+    .social-btn:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      box-shadow: 0 10px 25px rgba(255, 59, 59, 0.15);
+    }
+    .social-btn:focus-visible {
+      outline: 2px solid var(--accent1);
+      outline-offset: 3px;
+    }
     .social-btn.yt { border-color: rgba(255, 0, 51, 0.45); color: #ff6b81; }
     .social-btn.yt:hover { border-color: #ff0033; }
     .social-btn.tg { border-color: rgba(38, 165, 228, 0.45); color: #6ec9f5; }
@@ -150,39 +291,36 @@
     .social-btn.gh { border-color: rgba(255, 255, 255, 0.2); color: #e0e0e0; }
     .social-btn.gh:hover { border-color: #fff; }
 
-    .section-title { font-size: 1.15rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 14px; }
-
-    /* ================= ПРОЕКТЫ ================= */
-    .project-card {
-      display: block; text-decoration: none; color: var(--text);
-      background: linear-gradient(145deg, #220d10, #160709);
-      border: 1px solid rgba(255, 59, 59, 0.35); border-radius: 20px; padding: 24px; margin-bottom: 16px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    footer {
+      text-align: center; padding: 24px 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.85rem;
     }
-    .project-card:hover { transform: translateY(-3px); border-color: var(--accent1); box-shadow: 0 16px 40px rgba(255, 59, 59, 0.2); }
-    .project-tag { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: rgba(255, 59, 59, 0.15); color: #ff8a8a; margin-bottom: 10px; }
-    .project-card h2 { font-size: 1.4rem; margin-bottom: 8px; }
-    .project-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
-    .project-link { display: inline-flex; align-items: center; font-weight: 700; font-size: 0.95rem; color: #ff8a8a; }
-
-    footer { text-align: center; padding: 24px 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
     footer a { color: #ff8a8a; text-decoration: none; }
 
     /* ================= МОБИЛЬНАЯ ВЕРСИЯ ================= */
     @media (max-width: 768px) {
       .header-nav { display: none; }
-      .mobile-toggle { display: block; }
+      .mobile-toggle { display: inline-flex; align-items: center; justify-content: center; }
     }
     @media (max-width: 400px) {
       .social-grid { grid-template-columns: 1fr; }
-      .countdown-timer { font-size: 1.4rem; gap: 10px; }
+      h1 { font-size: 2rem; }
+      .container { padding: 28px 14px; }
+      :root { --drawer-width: 240px; }
+    }
+
+    /* ================= ДОСТУПНОСТЬ ================= */
+    @media (prefers-reduced-motion: reduce) {
+      .grid-bg { animation: none; }
+      * { transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
 <body>
 
   <div class="grid-bg" aria-hidden="true"></div>
-  <div class="snow" id="snow" aria-hidden="true"></div>
+  <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
 
   <header class="header">
     <a href="/" class="header-logo">
@@ -197,16 +335,35 @@
       <a href="server">Сервер</a>
     </nav>
 
-    <button class="mobile-toggle" aria-label="Открыть меню" id="burgerBtn">
-      ⋮
+    <!-- Бургер: три полоски -->
+    <button
+      class="mobile-toggle"
+      id="burgerBtn"
+      aria-label="Открыть меню"
+      aria-expanded="false"
+      aria-controls="mobileMenu"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line class="bar bar-top"    x1="3" y1="6"  x2="21" y2="6"/>
+        <line class="bar bar-mid"    x1="3" y1="12" x2="21" y2="12"/>
+        <line class="bar bar-bottom" x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
     </button>
-
-    <div class="mobile-menu" id="mobileMenu">
-      <a href="https://montanovvv.github.io/news">Новости</a>
-      <a href="https://montanovvv.github.io/projects">Проекты</a>
-      <a href="server">Сервер</a>
-    </div>
   </header>
+
+  <!-- Оверлей -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+
+  <!-- Выдвижная панель СПРАВА -->
+  <aside class="mobile-menu" id="mobileMenu" role="menu" aria-label="Мобильное меню">
+    <div class="mobile-menu-header">
+      <span class="mobile-menu-title">Меню</span>
+      <button class="mobile-menu-close" id="drawerClose" aria-label="Закрыть меню">✕</button>
+    </div>
+    <a href="https://montanovvv.github.io/news" role="menuitem">Новости</a>
+    <a href="https://montanovvv.github.io/projects" role="menuitem">Проекты</a>
+    <a href="server" role="menuitem">Сервер</a>
+  </aside>
 
   <div class="container">
     <div class="profile">
@@ -214,19 +371,8 @@
       <p class="bio">Ютубер и мобильный разработчик. Создаю собственные приложения и браузеры прямо на телефоне без ПК.</p>
     </div>
 
-    <!-- ТАЙМЕР -->
-    <div class="countdown-box">
-      <div class="countdown-title">До особого события</div>
-      <div class="countdown-timer" id="countdownTimer">
-        <span><span id="days">00</span><small>дней</small></span>
-        <span><span id="hours">00</span><small>часов</small></span>
-        <span><span id="minutes">00</span><small>минут</small></span>
-        <span><span id="seconds">00</span><small>секунд</small></span>
-      </div>
-      <div class="countdown-birthday" id="birthdayMsg">С днём рождения! 🎉</div>
-    </div>
+    <div class="section-title">Соцсети и контакты</div>
 
-    <!-- 2 КОЛОНКИ КНОПОК -->
     <div class="social-grid">
       <a href="https://youtube.com/@montanovvv?si=Q34B2_1l53kh0OVA" class="social-btn yt" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
@@ -253,97 +399,180 @@
         GitHub
       </a>
     </div>
-
-    <div id="programs" class="section-title">Мои проекты</div>
-
-    <a href="/montanovvv-Internet-Browser/" class="project-card">
-      <div class="project-tag">🔥 Главный проект • Android</div>
-      <h2>montanovvv Internet Browser</h2>
-      <p>Приватный мобильный браузер на движке Firefox (GeckoView) без слежки и рекламы. Разработан полностью на смартфоне.</p>
-      <div class="project-link">Открыть страницу браузера и скачать APK →</div>
-    </a>
   </div>
 
   <footer>
-    © 2026 montanovvv. Официальный сайт.
+    © 2027 montanovvv. Официальный сайт.
   </footer>
 
   <script>
-    // ===== Мобильное меню =====
+    // ===== Выдвижное меню СПРАВА =====
     const burgerBtn = document.getElementById('burgerBtn');
     const mobileMenu = document.getElementById('mobileMenu');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const drawerClose = document.getElementById('drawerClose');
 
-    burgerBtn.addEventListener('click', () => {
-      mobileMenu.classList.toggle('active');
-      burgerBtn.textContent = mobileMenu.classList.contains('active') ? '✕' : '⋮';
+    function openMenu() {
+      mobileMenu.classList.add('active');
+      drawerOverlay.classList.add('active');
+      burgerBtn.classList.add('is-open');
+      burgerBtn.setAttribute('aria-expanded', 'true');
+      burgerBtn.setAttribute('aria-label', 'Закрыть меню');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      mobileMenu.classList.remove('active');
+      drawerOverlay.classList.remove('active');
+      burgerBtn.classList.remove('is-open');
+      burgerBtn.setAttribute('aria-expanded', 'false');
+      burgerBtn.setAttribute('aria-label', 'Открыть меню');
+      document.body.style.overflow = '';
+    }
+
+    burgerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (mobileMenu.classList.contains('active')) closeMenu();
+      else openMenu();
+    });
+
+    drawerClose.addEventListener('click', closeMenu);
+    drawerOverlay.addEventListener('click', closeMenu);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('active')) {
+        closeMenu();
+        burgerBtn.focus();
+      }
     });
 
     document.querySelectorAll('#mobileMenu a').forEach(link => {
-      link.addEventListener('click', () => {
-        mobileMenu.classList.remove('active');
-        burgerBtn.textContent = '⋮';
-      });
+      link.addEventListener('click', closeMenu);
     });
 
-    // ===== Снег =====
-    (function createSnow() {
-      const snowContainer = document.getElementById('snow');
-      const flakeCount = 60;
-      for (let i = 0; i < flakeCount; i++) {
-        const flake = document.createElement('span');
-        flake.className = 'snowflake';
-        flake.textContent = Math.random() > 0.5 ? '❄' : '•';
-        const size = Math.random() * 10 + 6;
-        const left = Math.random() * 100;
-        const fallDuration = Math.random() * 8 + 6;
-        const driftDuration = Math.random() * 3 + 2;
-        const delay = Math.random() * -20;
-        flake.style.left = left + 'vw';
-        flake.style.fontSize = size + 'px';
-        flake.style.opacity = (Math.random() * 0.5 + 0.4).toFixed(2);
-        flake.style.animationDuration = fallDuration + 's, ' + driftDuration + 's';
-        flake.style.animationDelay = delay + 's, ' + delay + 's';
-        snowContainer.appendChild(flake);
+    // ===== СНЕГ НА CANVAS (оптимизированный) =====
+    (function initSnow() {
+      const canvas = document.getElementById('snowCanvas');
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+
+      const reduceMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) return;
+
+      let width = 0, height = 0, dpr = 1;
+      let flakes = [];
+      let rafId = null;
+
+      const MAX_FLAKES = 90;
+      const MIN_FLAKES = 30;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const area = width * height;
+        const count = Math.max(
+          MIN_FLAKES,
+          Math.min(MAX_FLAKES, Math.floor(area / 18000))
+        );
+        if (flakes.length < count) {
+          for (let i = flakes.length; i < count; i++) flakes.push(makeFlake(true));
+        } else if (flakes.length > count) {
+          flakes.length = count;
+        }
       }
+
+      function makeFlake(randomY) {
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -10,
+          r: Math.random() * 2 + 1.2,
+          vy: Math.random() * 0.6 + 0.35,
+          vx: (Math.random() - 0.5) * 0.25,
+          driftPhase: Math.random() * Math.PI * 2,
+          driftSpeed: Math.random() * 0.002 + 0.0008,
+          alpha: Math.random() * 0.45 + 0.35,
+          isStar: Math.random() < 0.35,
+          rot: Math.random() * Math.PI,
+          rotSpeed: (Math.random() - 0.5) * 0.01
+        };
+      }
+
+      function drawFlake(f) {
+        ctx.globalAlpha = f.alpha;
+        ctx.fillStyle = '#ffffff';
+
+        if (f.isStar) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-f.r * 1.6, 0);
+          ctx.lineTo(f.r * 1.6, 0);
+          ctx.moveTo(0, -f.r * 1.6);
+          ctx.lineTo(0, f.r * 1.6);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.driftPhase += f.driftSpeed;
+          f.x += f.vx + Math.sin(f.driftPhase) * 0.6;
+          f.y += f.vy;
+          f.rot += f.rotSpeed;
+
+          if (f.y > height + 10) {
+            f.y = -10;
+            f.x = Math.random() * width;
+          }
+          if (f.x < -20) f.x = width + 20;
+          if (f.x > width + 20) f.x = -20;
+
+          drawFlake(f);
+        }
+
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVisibility() {
+        if (document.hidden) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      let resizeTimer = null;
+      function onResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 150);
+      }
+
+      resize();
+      rafId = requestAnimationFrame(tick);
+      window.addEventListener('resize', onResize);
+      document.addEventListener('visibilitychange', onVisibility);
     })();
-
-    // ===== ТАЙМЕР =====
-    // Целевая дата: 27 декабря 2026, 05:00 (локальное время)
-    const targetDate = new Date(2026, 11, 27, 5, 0, 0).getTime();
-
-    const daysEl = document.getElementById('days');
-    const hoursEl = document.getElementById('hours');
-    const minutesEl = document.getElementById('minutes');
-    const secondsEl = document.getElementById('seconds');
-    const timerEl = document.getElementById('countdownTimer');
-    const birthdayEl = document.getElementById('birthdayMsg');
-
-    function updateTimer() {
-      const now = new Date().getTime();
-      const distance = targetDate - now;
-
-      if (distance < 0) {
-        timerEl.style.display = 'none';
-        birthdayEl.style.display = 'block';
-        // Если нужно конкретное имя:
-        // birthdayEl.textContent = 'С днём рождения, ИМЯ! 🎉';
-        clearInterval(timerInterval);
-        return;
-      }
-
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-      daysEl.textContent = String(days).padStart(2, '0');
-      hoursEl.textContent = String(hours).padStart(2, '0');
-      minutesEl.textContent = String(minutes).padStart(2, '0');
-      secondsEl.textContent = String(seconds).padStart(2, '0');
-    }
-
-    updateTimer();
-    const timerInterval = setInterval(updateTimer, 1000);
   </script>
 </body>
 </html>
