@@ -3,28 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Проекты — LTSPST</title>
+  <title>Проекты — montanovvv</title>
+
+  <!-- ===== ЛОГОТИП ВО ВКЛАДКЕ ===== -->
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="apple-touch-icon" href="../logo.png">
+  <meta name="theme-color" content="#120608">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg: #120608; --card: #1e0b0e; --border: rgba(255, 80, 80, 0.14);
-      --text: #f9f1f1; --muted: #c9a5a5; --accent1: #ff3b3b;
+      --bg: #120608;
+      --card: #1e0b0e;
+      --card-hover: #2a1114;
+      --border: rgba(255, 80, 80, 0.14);
+      --text: #f9f1f1;
+      --muted: #c9a5a5;
+      --accent1: #ff3b3b;
+      --accent2: #ff6b4a;
+      --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --drawer-width: 280px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
-      color: var(--text); line-height: 1.6; min-height: 100vh;
-      position: relative; overflow-x: hidden;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* ================= ФОН: БЕГАЮЩИЙ ПЕЧАТАЮЩИЙСЯ КОД ================= */
     .code-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      opacity: 0.6;
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; overflow: hidden;
+      opacity: 0.55;
     }
 
     .code-line {
@@ -35,8 +59,7 @@
       font-weight: 600;
       letter-spacing: 0.3px;
       user-select: none;
-      text-shadow: 0 0 10px currentColor;
-      /* анимации: парение + покачивание */
+      will-change: transform;
       animation: codeFloat 8s ease-in-out infinite alternate,
                  codeWiggle 3s ease-in-out infinite alternate;
     }
@@ -50,13 +73,11 @@
       to   { transform: translateX(14px) rotate(0.7deg); }
     }
 
-    /* Цвета кода — светлее фона */
     .code-line.white  { color: rgba(240, 240, 240, 0.4); }
     .code-line.orange { color: rgba(255, 150, 80, 0.45); }
-    .code-line.dark   { color: rgba(0, 0, 0, 0.6); text-shadow: none; }
+    .code-line.dark   { color: rgba(0, 0, 0, 0.6); }
     .code-line.gray   { color: rgba(190, 190, 190, 0.3); }
 
-    /* Бегущий курсор */
     .cursor {
       display: inline-block;
       width: 7px;
@@ -71,118 +92,175 @@
       50.1%,100%{ opacity: 0; }
     }
 
-    /* Мягкое затемнение */
     .code-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
         radial-gradient(ellipse at 50% 0%, rgba(255, 59, 59, 0.12), transparent 55%),
         linear-gradient(180deg, rgba(18, 6, 8, 0.35) 0%, rgba(18, 6, 8, 0.8) 65%, var(--bg) 100%);
     }
 
-    /* ================= СНЕГ ================= */
-    .snow {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
+    /* ================= СНЕГ (CANVAS) ================= */
+    .snow-canvas {
+      position: fixed; inset: 0; z-index: 1;
       pointer-events: none;
-      overflow: hidden;
-    }
-    .snowflake {
-      position: absolute;
-      top: -10px;
-      color: #fff;
-      opacity: 0.85;
-      animation-name: fall, drift;
-      animation-timing-function: linear, ease-in-out;
-      animation-iteration-count: infinite, infinite;
-      animation-direction: normal, alternate;
-      text-shadow: 0 0 6px rgba(255, 200, 200, 0.8);
-    }
-    @keyframes fall {
-      from { transform: translateY(-10px); }
-      to   { transform: translateY(105vh); }
-    }
-    @keyframes drift {
-      from { margin-left: -30px; }
-      to   { margin-left: 30px; }
+      width: 100%; height: 100%;
     }
 
     /* Контент поверх */
     .header, .container { position: relative; z-index: 2; }
 
+    /* ================= HEADER (как на главной) ================= */
     .header {
-      background: rgba(18, 6, 8, 0.85); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border); padding: 16px 24px;
-      display: flex; align-items: center; justify-content: space-between;
       position: sticky; top: 0; z-index: 100;
+      background: rgba(18, 6, 8, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 24px;
     }
 
     .logo {
-      font-weight: 900; font-size: 1.2rem; color: var(--text);
-      display: flex; align-items: center; gap: 10px;
-      text-decoration: none;
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--text);
+      font-weight: 800; font-size: 1.2rem; letter-spacing: 0.5px;
     }
-    .logo img { width: 32px; height: 32px; border-radius: 8px; }
+    .logo img {
+      width: 36px; height: 36px; border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 4px 14px rgba(255, 59, 59, 0.35);
+    }
 
+    /* ---- Навигация для ПК ---- */
+    .header-nav { display: flex; gap: 26px; }
+    .header-nav a {
+      color: var(--muted); text-decoration: none;
+      font-weight: 600; font-size: 0.95rem;
+      transition: color 0.2s; position: relative;
+    }
+    .header-nav a::after {
+      content: ""; position: absolute; left: 0; bottom: -4px;
+      width: 0; height: 2px; background: var(--accent1);
+      border-radius: 2px; transition: width 0.25s ease;
+    }
+    .header-nav a:hover { color: var(--text); }
+    .header-nav a:hover::after { width: 100%; }
+
+    /* ---- Бургер (три полоски) ---- */
     .mobile-toggle {
+      display: none;
       background: none;
       border: none;
       color: var(--text);
-      font-size: 1.6rem;
       cursor: pointer;
-      padding: 4px 10px;
-      line-height: 1;
-      border-radius: 8px;
+      padding: 8px;
+      border-radius: 10px;
       transition: background 0.2s;
+      line-height: 0;
     }
     .mobile-toggle:hover { background: rgba(255, 59, 59, 0.12); }
+    .mobile-toggle:focus-visible {
+      outline: 2px solid var(--accent1);
+      outline-offset: 2px;
+    }
+    .mobile-toggle svg { width: 26px; height: 26px; display: block; }
+    .mobile-toggle .bar {
+      transition: transform 0.25s ease, opacity 0.2s ease;
+      transform-origin: center;
+    }
+    .mobile-toggle.is-open .bar-top    { transform: translateY(6px) rotate(45deg); }
+    .mobile-toggle.is-open .bar-mid    { opacity: 0; }
+    .mobile-toggle.is-open .bar-bottom { transform: translateY(-6px) rotate(-45deg); }
+
+    /* ================= ВЫДВИЖНАЯ ПАНЕЛЬ СПРАВА ================= */
+    .drawer-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .drawer-overlay.active { opacity: 1; visibility: visible; }
 
     .mobile-menu {
-      display: none;
-      flex-direction: column;
+      position: fixed;
+      top: 0; right: 0;
+      height: 100dvh;
+      width: var(--drawer-width);
+      max-width: 85vw;
       background: var(--card);
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 16px;
-      min-width: 180px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-      overflow: hidden;
-      animation: menuIn 0.18s ease;
-      z-index: 101;
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.6);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
     }
-    @keyframes menuIn {
-      from { opacity: 0; transform: translateY(-6px); }
-      to   { opacity: 1; transform: translateY(0); }
+    .mobile-menu.active { transform: translateX(0); }
+
+    .mobile-menu-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
     }
-    .mobile-menu.active { display: flex; }
+    .mobile-menu-title {
+      font-weight: 800; font-size: 1.05rem;
+      color: var(--text); letter-spacing: 0.5px;
+    }
+    .mobile-menu-close {
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: 1.4rem; line-height: 1;
+      padding: 6px 10px; border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .mobile-menu-close:hover { background: var(--card-hover); color: var(--text); }
+
     .mobile-menu a {
-      padding: 14px 18px;
+      padding: 14px 20px;
       color: var(--text);
       text-decoration: none;
       font-weight: 600;
       font-size: 0.95rem;
       border-bottom: 1px solid var(--border);
       transition: background 0.2s, color 0.2s;
+      display: flex; align-items: center; gap: 10px;
     }
     .mobile-menu a:last-child { border-bottom: none; }
-    .mobile-menu a:hover { background: #2a1114; color: #ff8a8a; }
+    .mobile-menu a:hover { background: var(--card-hover); color: #ff8a8a; }
+    .mobile-menu a:active { background: rgba(255, 59, 59, 0.15); }
 
-    .container { max-width: 720px; margin: 0 auto; padding: 40px 18px; }
-    h1 { font-size: 2rem; font-weight: 900; margin-bottom: 10px; color: var(--accent1); }
+    /* ================= КОНТЕНТ ================= */
+    .container {
+      max-width: 720px; width: 100%; margin: 0 auto;
+      padding: 40px 18px; flex: 1;
+    }
+
+    h1 {
+      font-size: 2.5rem; font-weight: 800; letter-spacing: 1px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #ff6b4a, #ff3b3b);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+    }
     .subtitle { color: var(--muted); margin-bottom: 24px; }
 
+    /* ================= ПРОЕКТЫ ================= */
     .project-card {
       display: block; text-decoration: none; color: var(--text);
       background: linear-gradient(145deg, #220d10, #160709);
       border: 1px solid var(--border); border-radius: 20px;
-      padding: 24px; margin-bottom: 16px; transition: transform 0.2s, border-color 0.2s;
+      padding: 24px; margin-bottom: 16px;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
-    .project-card:hover { transform: translateY(-3px); border-color: var(--accent1); }
+    .project-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent1);
+      box-shadow: 0 12px 30px rgba(255, 59, 59, 0.15);
+    }
     .project-tag {
       display: inline-block; font-size: 0.78rem; font-weight: 700;
       padding: 4px 10px; border-radius: 8px;
@@ -190,7 +268,59 @@
     }
     .project-card h2 { font-size: 1.4rem; margin-bottom: 8px; }
     .project-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
-    .project-link { color: #ff8a8a; font-weight: 700; font-size: 0.95rem; }
+
+    .project-actions {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff; border: none; padding: 12px 18px; border-radius: 10px;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer;
+      text-decoration: none; transition: transform 0.2s, opacity 0.2s;
+      font-family: inherit;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--accent1);
+      color: var(--accent1);
+    }
+    .btn-outline:hover { background: rgba(255, 59, 59, 0.1); }
+
+    .version-info {
+      font-size: 0.85rem; color: var(--muted);
+      margin-top: 12px;
+    }
+    .version-info strong { color: #ff8a8a; }
+
+    .changelog {
+      margin-top: 10px; font-size: 0.85rem; color: var(--muted);
+      background: rgba(0, 0, 0, 0.25); border-radius: 10px;
+      padding: 10px 14px; white-space: pre-line; line-height: 1.5;
+    }
+
+    .loading-text { color: var(--muted); }
+
+    /* ================= МОБИЛЬНАЯ ВЕРСИЯ ================= */
+    @media (max-width: 768px) {
+      .header-nav { display: none; }
+      .mobile-toggle { display: inline-flex; align-items: center; justify-content: center; }
+    }
+    @media (max-width: 400px) {
+      h1 { font-size: 2rem; }
+      .container { padding: 28px 14px; }
+      :root { --drawer-width: 240px; }
+    }
+
+    /* ================= ДОСТУПНОСТЬ ================= */
+    @media (prefers-reduced-motion: reduce) {
+      .code-line, .cursor { animation: none; }
+      * { transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -199,107 +329,160 @@
   <div class="code-bg" id="codeBg" aria-hidden="true"></div>
   <div class="code-overlay" aria-hidden="true"></div>
 
-  <!-- Снег -->
-  <div class="snow" id="snow" aria-hidden="true"></div>
+  <!-- Снег (canvas) -->
+  <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
 
   <header class="header">
     <a href="../" class="logo">
-      <img src="../logo.png" alt="Логотип LTSPST" onerror="this.style.display='none'">
-      LTSPST
+      <img src="../logo.png" alt="Логотип montanovvv" onerror="this.style.display='none'">
+      montanovvv
     </a>
 
-    <button class="mobile-toggle" aria-label="Открыть меню" id="burgerBtn">⋮</button>
-
-    <div class="mobile-menu" id="mobileMenu">
+    <!-- Меню для ПК -->
+    <nav class="header-nav">
       <a href="../">Главная</a>
       <a href="../news/">Новости</a>
       <a href="../server">Сервер</a>
-    </div>
+    </nav>
+
+    <!-- Бургер: три полоски -->
+    <button
+      class="mobile-toggle"
+      id="burgerBtn"
+      aria-label="Открыть меню"
+      aria-expanded="false"
+      aria-controls="mobileMenu"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line class="bar bar-top"    x1="3" y1="6"  x2="21" y2="6"/>
+        <line class="bar bar-mid"    x1="3" y1="12" x2="21" y2="12"/>
+        <line class="bar bar-bottom" x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
   </header>
+
+  <!-- Оверлей -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+
+  <!-- Выдвижная панель СПРАВА -->
+  <aside class="mobile-menu" id="mobileMenu" role="menu" aria-label="Мобильное меню">
+    <div class="mobile-menu-header">
+      <span class="mobile-menu-title">Меню</span>
+      <button class="mobile-menu-close" id="drawerClose" aria-label="Закрыть меню">✕</button>
+    </div>
+    <a href="../" role="menuitem">Главная</a>
+    <a href="../news/" role="menuitem">Новости</a>
+    <a href="../server" role="menuitem">Сервер</a>
+  </aside>
 
   <div class="container">
     <h1>Мои проекты</h1>
     <p class="subtitle">Здесь собраны все мои разработки</p>
 
-    <a href="../LTSPST-Internet-Browser/" class="project-card">
-      <div class="project-tag">🔥 Главный проект • Android</div>
-      <h2>LTSPST Internet Browser</h2>
+    <!-- КАРТОЧКА БРАУЗЕРА (без ссылки на отдельную страницу) -->
+    <div class="project-card">
+      <div class="project-tag">Android</div>
+      <h2>montanovvv Internet Browser</h2>
       <p>Приватный мобильный браузер на движке Firefox (GeckoView) без слежки и рекламы. Разработан полностью на смартфоне.</p>
-      <div class="project-link">Открыть страницу →</div>
-    </a>
 
-    <!-- Сюда потом добавляй новые проекты -->
+      <div class="project-actions">
+        <a id="downloadBtn" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
+          ⬇ Скачать APK
+        </a>
+        <button id="checkBtn" class="btn btn-outline" onclick="loadUpdateInfo()">
+          Проверить обновления
+        </button>
+      </div>
+
+      <div class="version-info" id="versionInfo">Загрузка информации...</div>
+      <div class="changelog" id="changelog" style="display:none;"></div>
+    </div>
   </div>
 
   <script>
-    // ===== МЕНЮ ТРИ ТОЧКИ =====
+    // ===== ВЫДВИЖНОЕ МЕНЮ СПРАВА =====
     const burgerBtn = document.getElementById('burgerBtn');
     const mobileMenu = document.getElementById('mobileMenu');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const drawerClose = document.getElementById('drawerClose');
 
-    burgerBtn.addEventListener('click', () => {
-      mobileMenu.classList.toggle('active');
-      burgerBtn.textContent = mobileMenu.classList.contains('active') ? '✕' : '⋮';
+    function openMenu() {
+      mobileMenu.classList.add('active');
+      drawerOverlay.classList.add('active');
+      burgerBtn.classList.add('is-open');
+      burgerBtn.setAttribute('aria-expanded', 'true');
+      burgerBtn.setAttribute('aria-label', 'Закрыть меню');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      mobileMenu.classList.remove('active');
+      drawerOverlay.classList.remove('active');
+      burgerBtn.classList.remove('is-open');
+      burgerBtn.setAttribute('aria-expanded', 'false');
+      burgerBtn.setAttribute('aria-label', 'Открыть меню');
+      document.body.style.overflow = '';
+    }
+
+    burgerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (mobileMenu.classList.contains('active')) closeMenu();
+      else openMenu();
+    });
+
+    drawerClose.addEventListener('click', closeMenu);
+    drawerOverlay.addEventListener('click', closeMenu);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('active')) {
+        closeMenu();
+        burgerBtn.focus();
+      }
     });
 
     document.querySelectorAll('#mobileMenu a').forEach(link => {
-      link.addEventListener('click', () => {
-        mobileMenu.classList.remove('active');
-        burgerBtn.textContent = '⋮';
-      });
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!mobileMenu.contains(e.target) && e.target !== burgerBtn) {
-        mobileMenu.classList.remove('active');
-        burgerBtn.textContent = '⋮';
-      }
+      link.addEventListener('click', closeMenu);
     });
 
     // ===== ЖИВОЙ ПЕЧАТАЮЩИЙСЯ КОД =====
     (function createLiveCode() {
       const container = document.getElementById('codeBg');
 
-      // Набор строк «кода», которые будут печататься
       const codeSnippets = [
-        'const browser = new LTSPSTBrowser();',
+        'const browser = new MontanovvvBrowser();',
         'function geckoView() { return "Firefox"; }',
         'app.listen(3000, () => console.log("ok"));',
         'if (user.privacy) { return "secure"; }',
         'import { Android } from "./mobile";',
         'let projects = ["browser", "site"];',
         'async function deploy() { await build(); }',
-        'return <Project name="LTSPST" />;',
+        'return <Project name="montanovvv" />;',
         'for (let i = 0; i < code.length; i++) {}',
-        'class LTSPST extends Developer {}',
+        'class Montanovvv extends Developer {}',
         'npm install geckoview --save',
         'export default function App() {}',
         'git commit -m "new feature"',
-        'console.log("Hello, LTSPST!");',
+        'console.log("Hello, montanovvv!");',
         'while (true) { createSomething(); }',
         'def build_apk(): return "success"'
       ];
 
       const colors = ['white', 'orange', 'dark', 'gray'];
-
-      // Создаём «печатные машинки» — каждая в своей точке
-      const lineCount = 12; // сколько строк одновременно
+      const lineCount = 8;
 
       for (let i = 0; i < lineCount; i++) {
         const line = document.createElement('div');
         line.className = 'code-line ' + colors[Math.floor(Math.random() * colors.length)];
 
-        // Позиция
         const top = Math.random() * 95;
         const left = Math.random() * 85;
         line.style.top = top + 'vh';
         line.style.left = left + 'vw';
         line.style.fontSize = (Math.random() * 5 + 11) + 'px';
 
-        // Анимации с разными задержками
         line.style.animationDuration = (Math.random() * 6 + 5) + 's, ' + (Math.random() * 3 + 2) + 's';
         line.style.animationDelay = (-Math.random() * 10) + 's, ' + (-Math.random() * 5) + 's';
 
-        // Текст + курсор
         const textSpan = document.createElement('span');
         const cursor = document.createElement('span');
         cursor.className = 'cursor';
@@ -308,11 +491,9 @@
         line.appendChild(cursor);
         container.appendChild(line);
 
-        // Запускаем печать случайной строки
         typeLine(textSpan, codeSnippets, cursor);
       }
 
-      // Функция «печати» строки с задержкой
       function typeLine(el, snippets, cursor) {
         const snippet = snippets[Math.floor(Math.random() * snippets.length)];
         let idx = 0;
@@ -320,25 +501,19 @@
 
         function tick() {
           if (!isDeleting) {
-            // Печатаем
             el.textContent = snippet.slice(0, idx + 1);
             idx++;
             if (idx >= snippet.length) {
-              // Напечатали — пауза и начинаем стирать
               isDeleting = true;
               setTimeout(tick, 1500 + Math.random() * 1500);
               return;
             }
             setTimeout(tick, 60 + Math.random() * 80);
           } else {
-            // Стираем
             el.textContent = snippet.slice(0, idx - 1);
             idx--;
             if (idx <= 0) {
-              // Стерли — берём новую строку
               isDeleting = false;
-              const newSnippet = snippets[Math.floor(Math.random() * snippets.length)];
-              // Перезаписываем локальную переменную через замыкание
               el.textContent = '';
               typeLine(el, snippets, cursor);
               return;
@@ -350,31 +525,168 @@
       }
     })();
 
-    // ===== СНЕГ =====
-    (function createSnow() {
-      const snowContainer = document.getElementById('snow');
-      const flakeCount = 60;
+    // ===== СНЕГ НА CANVAS (оптимизированный) =====
+    (function initSnow() {
+      const canvas = document.getElementById('snowCanvas');
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
 
-      for (let i = 0; i < flakeCount; i++) {
-        const flake = document.createElement('span');
-        flake.className = 'snowflake';
-        flake.textContent = Math.random() > 0.5 ? '❄' : '•';
+      const reduceMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) return;
 
-        const size = Math.random() * 10 + 6;
-        const left = Math.random() * 100;
-        const fallDuration = Math.random() * 8 + 6;
-        const driftDuration = Math.random() * 3 + 2;
-        const delay = Math.random() * -20;
+      let width = 0, height = 0, dpr = 1;
+      let flakes = [];
+      let rafId = null;
 
-        flake.style.left = left + 'vw';
-        flake.style.fontSize = size + 'px';
-        flake.style.opacity = (Math.random() * 0.5 + 0.4).toFixed(2);
-        flake.style.animationDuration = fallDuration + 's, ' + driftDuration + 's';
-        flake.style.animationDelay = delay + 's, ' + delay + 's';
+      const MAX_FLAKES = 90;
+      const MIN_FLAKES = 30;
 
-        snowContainer.appendChild(flake);
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const area = width * height;
+        const count = Math.max(
+          MIN_FLAKES,
+          Math.min(MAX_FLAKES, Math.floor(area / 18000))
+        );
+        if (flakes.length < count) {
+          for (let i = flakes.length; i < count; i++) flakes.push(makeFlake(true));
+        } else if (flakes.length > count) {
+          flakes.length = count;
+        }
       }
+
+      function makeFlake(randomY) {
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -10,
+          r: Math.random() * 2 + 1.2,
+          vy: Math.random() * 0.6 + 0.35,
+          vx: (Math.random() - 0.5) * 0.25,
+          driftPhase: Math.random() * Math.PI * 2,
+          driftSpeed: Math.random() * 0.002 + 0.0008,
+          alpha: Math.random() * 0.45 + 0.35,
+          isStar: Math.random() < 0.35,
+          rot: Math.random() * Math.PI,
+          rotSpeed: (Math.random() - 0.5) * 0.01
+        };
+      }
+
+      function drawFlake(f) {
+        ctx.globalAlpha = f.alpha;
+        ctx.fillStyle = '#ffffff';
+
+        if (f.isStar) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-f.r * 1.6, 0);
+          ctx.lineTo(f.r * 1.6, 0);
+          ctx.moveTo(0, -f.r * 1.6);
+          ctx.lineTo(0, f.r * 1.6);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.driftPhase += f.driftSpeed;
+          f.x += f.vx + Math.sin(f.driftPhase) * 0.6;
+          f.y += f.vy;
+          f.rot += f.rotSpeed;
+
+          if (f.y > height + 10) {
+            f.y = -10;
+            f.x = Math.random() * width;
+          }
+          if (f.x < -20) f.x = width + 20;
+          if (f.x > width + 20) f.x = -20;
+
+          drawFlake(f);
+        }
+
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVisibility() {
+        if (document.hidden) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      let resizeTimer = null;
+      function onResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 150);
+      }
+
+      resize();
+      rafId = requestAnimationFrame(tick);
+      window.addEventListener('resize', onResize);
+      document.addEventListener('visibilitychange', onVisibility);
     })();
+
+    // ===== ЗАГРУЗКА ДАННЫХ ОБНОВЛЕНИЯ =====
+    const UPDATE_URL = 'https://raw.githubusercontent.com/montanovvv/LTSPST-Internet-Browser/refs/heads/main/update.json';
+
+    async function loadUpdateInfo() {
+      const downloadBtn = document.getElementById('downloadBtn');
+      const versionInfo = document.getElementById('versionInfo');
+      const changelog = document.getElementById('changelog');
+
+      versionInfo.textContent = 'Загрузка информации...';
+      changelog.style.display = 'none';
+      downloadBtn.style.display = 'none';
+
+      try {
+        const res = await fetch(UPDATE_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const data = await res.json();
+
+        if (data.latest_version && data.apk_url) {
+          downloadBtn.href = data.apk_url;
+          downloadBtn.style.display = 'inline-flex';
+          versionInfo.innerHTML = 'Последняя версия: <strong>' + data.latest_version + '</strong>';
+        } else {
+          throw new Error('Неверный формат update.json');
+        }
+
+        if (data.changelog) {
+          changelog.textContent = data.changelog;
+          changelog.style.display = 'block';
+        }
+      } catch (e) {
+        console.error('Ошибка загрузки update.json:', e);
+        versionInfo.textContent = 'Не удалось получить данные обновления. Попробуй позже.';
+      }
+    }
+
+    // Автозагрузка при открытии страницы
+    loadUpdateInfo();
   </script>
 </body>
 </html>
